@@ -46,6 +46,11 @@ description says: it _removes_ the position's overall scale and offset,
 keeping only the _direction_ of the vector. The residual addition then
 re-introduces the scale on top of the normalised contribution.
 
+<span id="d-epsilon-rule" />
+
+The tiny $\varepsilon$ under the square root in the equation stops a divide by
+zero when every element of the vector is equal, so the variance is 0.
+
 **Pre-norm vs post-norm**: where you put the LayerNorm matters. The
 original Transformer applied LN _after_ the residual addition
 (post-norm). Modern decoders (GPT-2 onwards) apply LN _before_ each
@@ -157,8 +162,8 @@ residual additions.
   v="decoder.lnConstantMaxAbs"
   tol={0}
   abs={0.01}
-  q="And x = (5, 5, 5, 5)? Give the largest output, in absolute value."
-  href="#d-epsilon"
+  q="And x = (5, 5, 5, 5), with γ = 1 and β = 0? Give the largest output, in absolute value."
+  href="#d-epsilon-rule"
   more="Why ε is there"
 >
   <V v="decoder.lnConstantMaxAbs" />, everywhere. $x - \mu$ is zero, and

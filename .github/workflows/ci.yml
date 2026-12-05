@@ -25,7 +25,7 @@ concurrency:
 jobs:
   lint-and-typecheck:
     name: Lint & Typecheck
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04 # ubuntu-latest became 26.04 (Dec 2026); Playwright chromium not supported there yet
     steps:
       - uses: actions/checkout@v4
 
@@ -44,7 +44,7 @@ jobs:
 
   unit-tests:
     name: Unit Tests
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04 # ubuntu-latest became 26.04 (Dec 2026); Playwright chromium not supported there yet
     steps:
       - uses: actions/checkout@v4
 
@@ -69,7 +69,7 @@ jobs:
 
   verify-maths:
     name: Verify maths against PyTorch fixtures
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04 # ubuntu-latest became 26.04 (Dec 2026); Playwright chromium not supported there yet
     steps:
       - uses: actions/checkout@v4
 
@@ -86,7 +86,7 @@ jobs:
 
   training-reference:
     name: Training reference (${{ matrix.group }})
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04 # ubuntu-latest became 26.04 (Dec 2026); Playwright chromium not supported there yet
     # one job per group of results (brief 29B): "base" is 29A's checks,
     # fixtures and runs; ch6a … ch10 are chapters 6-10's experiments, each a
     # few minutes on one core, run in parallel; brief 29C adds sys (the
@@ -122,7 +122,7 @@ jobs:
 
   cit-concept-audit:
     name: CiT concept audit
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04 # ubuntu-latest became 26.04 (Dec 2026); Playwright chromium not supported there yet
     steps:
       - uses: actions/checkout@v4
 
@@ -138,7 +138,7 @@ jobs:
 
   e2e-tests:
     name: E2E Tests
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04 # ubuntu-latest became 26.04 (Dec 2026); Playwright chromium not supported there yet
     needs: [lint-and-typecheck, unit-tests]
     services:
       postgres:
@@ -196,7 +196,7 @@ jobs:
 
   lighthouse:
     name: Lighthouse
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04 # ubuntu-latest became 26.04 (Dec 2026); Playwright chromium not supported there yet
     needs: [lint-and-typecheck, unit-tests]
     services:
       postgres:

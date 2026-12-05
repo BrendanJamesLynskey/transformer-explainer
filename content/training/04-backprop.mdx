@@ -24,8 +24,8 @@ pass. The forward pass went embedding → block 0 → block 1 → final LayerNor
 logits → loss. The backward pass goes the other way, and every stop above is one
 link of the chain rule. A weight's gradient is finished at the stop where its
 operation is crossed; the embedding table $E$ gets its gradient twice, once at
-the start (it is also the output head, [tied](/learn/01-overview)) and once at
-the very end.
+the start (it is also the output head, [tied](/learn/02-embeddings#d-tied)) and
+once at the very end.
 
 **The residual highway.** At each `x + Sublayer(LN(x))` the gradient is simply _copied_ into both paths: straight down the residual stream, and into the sublayer. So the gradient reaching block 0 is the gradient at the top plus whatever each sublayer adds on the way. This is why deep residual networks train at all: there is always a path from the loss to every layer along which the gradient is not multiplied by anything ([Decoder, chapter 5](/learn/05-layernorm-residuals)). Watch the size of each row: it does not shrink as the gradient passes from block 1 to block 0.
 
@@ -33,7 +33,13 @@ the very end.
 
 **Through GELU** the gradient is multiplied, element by element, by the slope of GELU at the value the neuron saw ([Decoder, chapter 4](/learn/04-ffn)): neurons that were far below zero pass almost nothing back.
 
-**Through attention** ([Decoder, chapter 3](/learn/03-attention)) the softmax is the interesting step. Its backward pass is $dS = P \odot (dP - \textstyle\sum_k dP_k P_k)$ row by row: a score's gradient is its weight times how much better than average its value vector would have been. Masked (future) positions have weight 0, so they receive no gradient: the causal mask holds on the way back too. The picture at that stop is head 0's $dS$, one row per query.
+<span id="t-attn-backward" />
+**Through attention** ([Decoder, chapter 3](/learn/03-attention)) the softmax is
+the interesting step. Its backward pass is $dS = P \odot (dP - \textstyle\sum_k
+dP_k P_k)$ row by row: a score's gradient is its weight times how much better
+than average its value vector would have been. Masked (future) positions have
+weight 0, so they receive no gradient: the causal mask holds on the way back
+too. The picture at that stop is head 0's $dS$, one row per query.
 
 **Through LayerNorm** the gradient is projected: LayerNorm's output does not change if its input is shifted or scaled, so its backward pass removes those directions (the mean of the gradient, and its component along the normalised input).
 
@@ -123,8 +129,8 @@ Twice. $E$ is also the output head, so it gets $\delta_z^{\top} x_f$ at the firs
   ]}
   answer={0}
   q="What gradient do the masked (future) positions of an attention pattern receive?"
-  href="#t-gradient"
-  more="What a gradient is"
+  href="#t-attn-backward"
+  more="Through attention"
 >
   Zero. Their attention weight is exactly 0, and the softmax's backward pass
   multiplies each score's gradient by its weight, so the causal mask holds on

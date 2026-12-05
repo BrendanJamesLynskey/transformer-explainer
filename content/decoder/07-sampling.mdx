@@ -29,6 +29,12 @@ a sampling rule. There are four standard ones:
 - **Top-p (nucleus)** — keep the smallest set of tokens whose cumulative
   probability exceeds `p`. Adapts the cutoff to the local distribution.
 
+<span id="d-masking-rule" />
+
+"Drop" means set the logit to $-\infty$: the softmax gives it weight
+$e^{-\infty} = 0$, so it has probability exactly 0 and the rest renormalise.
+A logit of 0 would not do this, because $e^0 = 1$.
+
 Defaults vary by vendor and task; many APIs expose temperature, top-p
 and top-k together. Try it below — type a
 prompt, pick a mode, hit "sample" repeatedly to generate one character
@@ -124,7 +130,7 @@ single token id.
   v="decoder.topP09Kept"
   tol={0}
   q="Same logits at τ = 1, top-p with p = 0.9: how many of the three tokens survive?"
-  href="#d-masking"
+  href="#d-rules"
   more="Top-p"
 >
   <V v="decoder.topP09Kept" />. The top token alone has{" "}
@@ -143,7 +149,7 @@ single token id.
   ]}
   answer={0}
   q="Suppose top-k set the dropped logits to 0 instead of −∞. Could they still be drawn?"
-  href="#d-masking"
+  href="#d-masking-rule"
   more="Why −∞"
 >
   Yes: the softmax gives a logit of 0 the weight $e^0 = 1$, as much as any other

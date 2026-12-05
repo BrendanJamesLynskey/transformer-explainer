@@ -14,7 +14,8 @@ The gradient says which way is downhill; the optimiser decides how far to step, 
 rate* times the gradient: the learning rate $\eta$ sets the size of every step,
 and is the most important number to tune. In a valley much steeper across than
 along, the learning rate must be small enough not to overshoot across the steep
-walls, and is then far too small for the gentle slope along the floor: SGD
+walls: for a steepest curvature $c$ (how sharply the loss bends across the
+valley), plain SGD is stable only for $\eta < 2/c$. That rate is then far too small for the gentle slope along the floor: SGD
 zig-zags and crawls. Real loss surfaces are full of such directions, with
 curvatures that differ by orders of magnitude.
 

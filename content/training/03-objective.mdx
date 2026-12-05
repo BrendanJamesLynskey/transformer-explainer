@@ -27,9 +27,21 @@ everything plausible. Averaged over the text, this loss is the number of nats
 the model needs to encode the next character: the *cross-entropy* between the
 text and the model.
 
-**Initialised vs trained.** Switch the weights. At initialisation every probability is close to 1/64 and every position costs about 4.16. After the default run (chapter 1) the model puts real probability on the right character where the text is predictable ("e" after "alic", a space after "alice", "a" after " w") and stays unsure where it could go many ways (what follows "alice " could be almost any word).
+<span id="t-init-trained" />
+**Initialised vs trained.** Switch the weights. At initialisation every
+probability is close to 1/64 and every position costs about 4.16. After the
+default run (chapter 1) the model puts real probability on the right character
+where the text is predictable ("e" after "alic", a space after "alice", "a"
+after " w") and stays unsure where it could go many ways (what follows "alice "
+could be almost any word).
 
-**The gradient, $p - y$.** The last picture at each position is $\partial L / \partial z$: the right character's logit is pushed _up_ by $1 - p_y$, every other logit _down_ by its own probability, all divided by the number of positions. The pushes sum to zero. When the model is already right ($p_y \approx 1$) the gradient vanishes; when it is confidently wrong it is large. Everything in the next chapter starts from this vector.
+<span id="t-p-minus-y" />
+**The gradient, $p - y$.** The last picture at each position is $\partial L /
+\partial z$: the right character's logit is pushed _up_ by $1 - p_y$, every
+other logit _down_ by its own probability, all divided by the number of
+positions. The pushes sum to zero. When the model is already right ($p_y \approx
+1$) the gradient vanishes; when it is confidently wrong it is large. Everything
+in the next chapter starts from this vector.
 
 **Perplexity.** $e^{L}$ turns the loss back into a count: the recorded run ends at a validation perplexity of <R k="derived.valPerplexity" d={1} />, against <R k="derived.unigramPerplexity" d={1} /> for a model that knows only letter frequencies and 64 for a uniform guess. Perplexities are only comparable with the same tokeniser: a token covers more text than a character, so per-token perplexities of BPE models are larger numbers for the same skill.
 
@@ -105,7 +117,7 @@ return probs.map((p, i) =>
   choices={["Zero, always", "Minus one", "The loss itself"]}
   answer={0}
   q="Add up the gradient p − y over all 64 logits at one position. What do you get?"
-  href="#t-cross-entropy"
+  href="#t-p-minus-y"
   more="The gradient p − y"
 >
   Zero: the probabilities sum to 1 and so does the one-hot target. The right
@@ -123,7 +135,7 @@ return probs.map((p, i) =>
   ]}
   answer={1}
   q="Switch to the trained weights. After “alice ” (ending in a space), is the model confident about the next character?"
-  href="#t-next-token"
+  href="#t-init-trained"
   more="Initialised vs trained"
 >
   No. Where the text is predictable, such as “e” after “alic”, the trained model

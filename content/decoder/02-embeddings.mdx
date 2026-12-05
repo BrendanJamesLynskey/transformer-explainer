@@ -19,6 +19,13 @@ The decoder doesn't know about characters or words — it knows about
    the things the model learns. Each token gets the same vector every time
    it appears — that vector _is_ what the model knows about that token.
 
+<span id="d-tied" />
+
+The same table is used again at the very end: the output head scores every
+character by comparing the final vector with that character's row of the
+table. So a row is both how a character is read in and how it is scored on
+the way out.
+
 <span id="d-positions" />
 
 There's still a problem: a single attention layer is blind to order. It
@@ -31,6 +38,13 @@ To fix that we add a
 **positional encoding** to each row — a deterministic pattern that tells
 the model "this is position 0 / 1 / …". The original Transformer used a
 fixed sinusoidal pattern; we do the same here.
+
+<span id="d-pe-rule" />
+
+The pattern is the equation under the animation: element $2i$ of the
+positional vector for position $p$ is $\sin(p / 10000^{2i/d})$ and element
+$2i+1$ is $\cos(p / 10000^{2i/d})$. At position 0 the angle is 0 for every
+element.
 
 Try changing the input below. Watch the rows shift around (each row is
 one token's vector) and the positional pattern stay still (it depends on
@@ -128,8 +142,8 @@ That's the whole "input layer" of the Transformer.
   input="number"
   v="decoder.pe0Sum"
   tol={0}
-  q="Add up the numbers of the positional vector at position 0 (the model is 16 wide). What do you get?"
-  href="#d-pe"
+  q="The positional vector is 16 numbers: the even ones are sines and the odd ones cosines of the position (the formula under the animation). At position 0, what do the 16 numbers add up to?"
+  href="#d-pe-rule"
   more="The sinusoidal encoding"
 >
   <V v="decoder.pe0Sum" />. At $p = 0$ every even element is $\sin 0 = 0$ and
@@ -137,7 +151,7 @@ That's the whole "input layer" of the Transformer.
   position like any other, not "no position".
 </Check>
 
-<Check id="d02-q3" n={3} choices={["The output head: the logits are the final stream times Eᵀ", "The attention value projection", "Nothing: it is used only at the input"]} answer={0} q="Which other part of the model reuses the embedding table E?" href="/training/04-backprop#t-backprop" more="Training, chapter 4: E gets two gradients">
+<Check id="d02-q3" n={3} choices={["The output head: the logits are the final stream times Eᵀ", "The attention value projection", "Nothing: it is used only at the input"]} answer={0} q="Which other part of the model reuses the embedding table E?" href="#d-tied" more="One table, used twice">
 The output head is tied to the embedding: the logits are $\operatorname{LN}_f(x)\,E^{\top}$, so a token's row is both how it is read in and how it is scored on the way out. That is why $E$ receives its gradient twice in training.
 </Check>
 

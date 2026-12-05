@@ -9,8 +9,12 @@ Watch one character go through the whole decoder before reading about any of it.
 
 <Layer kind="concept">
 
+<span id="d-one-per-position" />
+
 A **Transformer decoder** is a function that takes a sequence of tokens and
-turns each one into a probability distribution over the next token. Stack
+turns each one into a probability distribution over the next token. Give it
+8 characters and one pass computes 8 distributions; generating text uses only
+the last one, the guess for the character after the end. Stack
 enough of them, train on enough text, and you get GPT.
 
 For us, the model is small on purpose: a handful of attention heads, a
@@ -100,50 +104,49 @@ in the order the function calls them and the whole model fits in a sitting.
   input="number"
   v="decoder.seqLen"
   tol={0}
-  q="You give the model an 8-character prompt. How many next-character predictions does one forward pass make?"
-  href="/training/03-objective#t-next-token"
-  more="Training, chapter 3: one pass, eight predictions"
+  q="You give the model an 8-character prompt. How many next-character predictions does one forward pass compute?"
+  href="#d-one-per-position"
+  more="One distribution per position"
 >
-  One per position, <V v="decoder.seqLen" /> in all: row $i$ of the logits
+  One per position, <V v="decoder.seqLen" /> computed: row $i$ of the logits
   predicts the character after position $i$, and the causal mask means it saw
-  only characters 1 to $i$. Training scores every row at once; generating a new
-  character uses only the last.
+  only characters 1 to $i$. Training scores all <V v="decoder.seqLen" /> at
+  once. Generation uses only the last one; the others are thrown away, which is
+  why an inference engine can skip the output head for prompt tokens ([prefill
+  mode](https://inference-architecture-lab.vercel.app/levers/prefill-mode)).
 </Check>
 
 <Check
   id="d01-q2"
   n={2}
   choices={[
-    "After each residual addition, as in the original Transformer",
-    "Before each sub-layer, inside its residual branch",
-    "Only once, at the very end",
+    "Yes: attention can look both ways",
+    "No: each position looks back only at earlier ones",
+    "Only in the last block",
   ]}
   answer={1}
-  q="Where does this model put each LayerNorm?"
-  href="#d-prenorm"
-  more="Pre-norm"
+  q="Can position 3 use what is at position 5 when the model predicts what follows position 3?"
+  href="#d-pipeline"
+  more="The pipeline: masked self-attention"
 >
-  Before each sub-layer (pre-norm, GPT-2's choice): $h = x + \operatorname{Attn}
-  (\operatorname{LN}_1(x))$. The residual stream itself is only normalised once
-  more, by the final LayerNorm before the output head. Pre-norm trains more
-  stably than the original post-norm.
+  No. Masked self-attention lets each position look back at the earlier ones,
+  never forwards: that is the causal, or "decoder", part. If position 3 could
+  see position 5, it could read the answer instead of predicting it.
 </Check>
 
 <Check
   id="d01-q3"
   n={3}
-  input="number"
-  v="decoder.params"
-  sep
-  tol={0.25}
-  q="Roughly how many adjustable numbers (parameters) does the whole model have?"
-  href="/training/01-training-loop#t-parameters"
-  more="Training, chapter 1: parameters"
+  choices={["Masked self-attention", "The feed-forward network", "Sampling"]}
+  answer={0}
+  q="Which step moves information between positions? (The others work on each position alone.)"
+  href="#d-pipeline"
+  more="The pipeline"
 >
-  <V v="decoder.params" sep />: the embedding table (also the output head), two
-  blocks of attention and feed-forward matrices with their biases, and the
-  LayerNorms' gains and shifts. Real language models have millions to hundreds
-  of billions.
+  Masked self-attention. The feed-forward network processes each position
+  independently, and sampling acts only on the last position's logits. So
+  attention is the only place where one character's vector learns about the
+  others.
 </Check>
 
 </CheckYourself>
