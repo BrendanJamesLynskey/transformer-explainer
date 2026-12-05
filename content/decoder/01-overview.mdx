@@ -100,14 +100,16 @@ in the order the function calls them and the whole model fits in a sitting.
   input="number"
   v="decoder.seqLen"
   tol={0}
-  q="You give the model an 8-character prompt. How many next-character predictions does one forward pass make?"
+  q="You give the model an 8-character prompt. How many next-character predictions does one forward pass compute? (And how many does generation actually use?)"
   href="/training/03-objective#t-next-token"
   more="Training, chapter 3: one pass, eight predictions"
 >
-  One per position, <V v="decoder.seqLen" /> in all: row $i$ of the logits
+  One per position, <V v="decoder.seqLen" /> computed: row $i$ of the logits
   predicts the character after position $i$, and the causal mask means it saw
-  only characters 1 to $i$. Training scores every row at once; generating a new
-  character uses only the last.
+  only characters 1 to $i$. Training scores all <V v="decoder.seqLen" /> at
+  once. Generation uses only the last one; the others are thrown away, which is
+  why an inference engine can skip the output head for prompt tokens ([prefill
+  mode](https://inference-architecture-lab.vercel.app/levers/prefill-mode)).
 </Check>
 
 <Check
