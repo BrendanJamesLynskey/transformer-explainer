@@ -52,12 +52,18 @@ test.describe("self-checks", () => {
     );
     // a choice question, by keyboard
     const q2 = await check(page, "d03-q3");
-    await q2.getByRole("slider").focus();
-    await page.keyboard.press("End");
+    const first = q2.getByRole("radio").first();
+    await first.focus();
+    await page.keyboard.press("Space");
+    await expect(first).toBeChecked();
     await q2.locator("summary").press("Enter");
     await expect(q2.locator("details")).toHaveAttribute("open", "");
     await expect(q2.locator("[data-answer]")).toHaveText(
-      `${formatValue(learnValue("decoder.b1h1CurrentPrev"), { pct: true, d: 0 }).replace(/%$/, "")}%`,
+      "On the current character and the one before it",
+    );
+    await expect(q2.locator("[data-verdict]")).toHaveAttribute(
+      "data-verdict",
+      "right",
     );
   });
 
