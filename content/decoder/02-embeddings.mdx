@@ -19,6 +19,13 @@ The decoder doesn't know about characters or words — it knows about
    the things the model learns. Each token gets the same vector every time
    it appears — that vector _is_ what the model knows about that token.
 
+<span id="d-tied" />
+
+The same table is used again at the very end: the output head scores every
+character by comparing the final vector with that character's row of the
+table. So a row is both how a character is read in and how it is scored on
+the way out.
+
 <span id="d-positions" />
 
 There's still a problem: a single attention layer is blind to order. It
@@ -137,7 +144,7 @@ That's the whole "input layer" of the Transformer.
   position like any other, not "no position".
 </Check>
 
-<Check id="d02-q3" n={3} choices={["The output head: the logits are the final stream times Eᵀ", "The attention value projection", "Nothing: it is used only at the input"]} answer={0} q="Which other part of the model reuses the embedding table E?" href="/training/04-backprop#t-backprop" more="Training, chapter 4: E gets two gradients">
+<Check id="d02-q3" n={3} choices={["The output head: the logits are the final stream times Eᵀ", "The attention value projection", "Nothing: it is used only at the input"]} answer={0} q="Which other part of the model reuses the embedding table E?" href="#d-tied" more="One table, used twice">
 The output head is tied to the embedding: the logits are $\operatorname{LN}_f(x)\,E^{\top}$, so a token's row is both how it is read in and how it is scored on the way out. That is why $E$ receives its gradient twice in training.
 </Check>
 
