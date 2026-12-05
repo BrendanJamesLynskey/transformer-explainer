@@ -26,7 +26,9 @@ of the model's "knowledge" sits in these matrices. In this toy
 The network has three steps:
 
 1. **Up-projection** to a wider dimension `d_ff` (here `d_ff = 2 · d_model`).
-2. **GELU** non-linearity, which lets the FFN model curved decision
+2. **GELU** non-linearity (the formula is under the animation: a smooth
+   ReLU that passes positive values and squashes negative ones to near
+   zero, but not exactly zero). It lets the FFN model curved decision
    surfaces. Without it the whole model would collapse to a single linear
    layer.
 3. **Down-projection** back to `d_model`, producing the contribution that
@@ -105,8 +107,8 @@ The same: the FFN's two matrices hold $2\,d\,d_{\text{ff}} =$ <V v="decoder.ffnW
   v="decoder.geluMinus1"
   d={3}
   abs={0.03}
-  q="What is GELU(−1)? (ReLU would give 0.)"
-  href="#d-gelu"
+  q="Use the GELU formula under the animation: what is GELU(−1)? (ReLU would give 0.)"
+  href="#d-ffn"
   more="GELU"
 >
   About <V v="decoder.geluMinus1" d={3} />: GELU lets small negative inputs
@@ -124,7 +126,7 @@ The same: the FFN's two matrices hold $2\,d\,d_{\text{ff}} =$ <V v="decoder.ffnW
   ]}
   answer={1}
   q="Does the feed-forward network at position 3 read position 2’s vector?"
-  href="#d-position-wise"
+  href="#d-ffn"
   more="Position-wise"
 >
   No. The FFN is position-wise: the same $W_1, b_1, W_2, b_2$ act on every

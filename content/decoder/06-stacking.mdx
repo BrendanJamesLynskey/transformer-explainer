@@ -20,6 +20,11 @@ the output of block `i` becoming the input of block `i + 1`. GPT-3 has
 96 of these stacked. Each block looks identical from the outside (the
 same dimensions in and out) but learns to specialise.
 
+<span id="d-stack-params" />
+
+Only the blocks repeat. The embedding table (which is also the output head)
+and the final LayerNorm exist once, however many blocks there are.
+
 What changes layer to layer? Two things, mostly:
 
 1. **The information available**. Block 0 sees raw token + position
@@ -99,18 +104,20 @@ A `for` loop and a final tied projection. That's the whole stack.
 <Check
   id="d06-q2"
   n={2}
-  input="number"
-  v="decoder.params4over2"
-  d={2}
-  tol={0.1}
-  q="Go from 2 blocks to 4 at the same width. By what factor does the parameter count grow?"
-  href="#d-stack"
+  choices={[
+    "Exactly doubles",
+    "Grows by less than double",
+    "Grows by more than double",
+  ]}
+  answer={1}
+  q="Go from 2 blocks to 4 at the same width. What happens to the parameter count?"
+  href="#d-stack-params"
   more="Stacking blocks"
 >
-  <V v="decoder.params4over2" d={2} /> times, not 2: the embedding table (shared
-  with the head) and the final LayerNorm are paid for once, whatever the depth.
-  In this tiny model the embedding is a large share; in a large model the factor
-  would be close to 2.
+  It grows <V v="decoder.params4over2" d={2} /> times, not 2: the embedding
+  table (shared with the head) and the final LayerNorm are paid for once,
+  whatever the depth. In this tiny model the embedding is a large share; in a
+  large model the factor would be close to 2.
 </Check>
 
 <Check
