@@ -29,7 +29,10 @@ The counter shows the result: the cache grows by the same amount at every decode
 **What it costs.** Memory. Every cached position takes
 
 $$
-\text{bytes per position} = 2 \times L \times H_{kv} \times d_{\text{head}} \times b
+\begin{aligned}
+\text{per position} &= 2 \times L \times H_{kv} \\
+&\quad \times d_{\text{head}} \times b
+\end{aligned}
 $$
 
 where the 2 is one key and one value, $L$ is the number of blocks (layers), $H_{kv}$ the number of key-value heads, $d_{\text{head}}$ the numbers in one head's key, and $b$ the bytes per number. The toy model has $L = 2$, $H_{kv} = 2$ and $d_{\text{head}} = 8$, and the counter stores each number in 4 bytes: <V v="decoder.kvBytesPerPosition" /> bytes per position, <V v="decoder.kvBytesFull" sep /> bytes when all 8 positions are filled.
