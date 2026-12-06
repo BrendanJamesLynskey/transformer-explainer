@@ -92,6 +92,10 @@
   margin: 0.25rem 0;
 }
 .eq-panel [class*="hl-"] {
+  /* inline-block: the box (and so the underline) spans the whole term,
+   * including a fraction's denominator and subscripts; inline, the border
+   * sat on the text line and crossed the fraction bar. */
+  display: inline-block;
   border-bottom: 2px solid transparent;
   border-radius: 2px;
   padding: 0 1px;
