@@ -168,8 +168,10 @@ The animation does not store anything of its own. `genStates` (chapter 7's loop)
 - A position's key and value depend only on tokens up to it, so the causal mask makes them permanent: they are stored once, per block and per head, and reused.
 - Prefill writes keys and values for the whole prompt in one pass; each decode step adds one column per head per block, and its query reads the whole cache.
 - The cache removes the recomputation, so the work grows with the length instead of its square, but each step still reads the whole cache.
-- Memory grows linearly with the positions held, and it is what limits how many long sessions a server holds beside the weights.
+- Memory grows linearly with the positions $T$ held: 2 (key and value) times layers $L$, key-value heads $H_{kv}$, head size $d_h$ and bytes per number $b$. It limits how many long sessions a server holds beside the weights.
 
-<Keep>$\text{bytes} = 2 \cdot L \cdot H_{kv} \cdot d_{\text{head}} \cdot T \cdot b$</Keep>
+<Keep>
+  $\text{bytes} = 2LH_{kv}d_{h}Tb$
+</Keep>
 
 </Remember>

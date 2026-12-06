@@ -147,7 +147,7 @@ test.describe("Training pages", () => {
     await expect(
       page.getByRole("link", { name: "Next: Training →" }),
     ).toHaveAttribute("href", "/training");
-    await page.goto("/learn/07-sampling");
+    await page.goto("/learn/08-kv-cache");
     await expect(
       page
         .locator("article nav")
