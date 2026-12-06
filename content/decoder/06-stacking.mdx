@@ -1,4 +1,4 @@
-A decoder is the same block stacked N times, and the residual stream is what runs up the stack. Below, one position's stream gains an attention update and a feed-forward update in each block; after the embedding and after every block, the "logit lens" applies the final LayerNorm and output head early, to show which next character the stream would predict if the model stopped there.
+A decoder is the same block stacked N times, and the residual stream is what runs up the stack. Below, one position's stream gains an attention update and a feed-forward update in each block; normally the stream is turned into a prediction only once, at the top, where the final LayerNorm and the output head give every character a score. The "logit lens" applies that same read-out part-way up the stack instead, after the embedding and after every block, to show which next character the stream would predict if the model stopped there.
 
 <StackingAnimation>
   <Eq
@@ -9,7 +9,7 @@ A decoder is the same block stacked N times, and the residual stream is what run
 
 <span id="d-lens" />
 
-With the trained weights (the default), the lens moves: at the "!" of "hello!", the stream read out straight after the embedding guesses one letter, and after each block it settles on a space, the model's answer. Switch to random init and each block's update is only about 1% of the stream, so the lens hardly moves from layer to layer. In large trained models the read-out typically sharpens towards the final prediction as the layers go by; the idea and the name come from ["interpreting GPT: the logit lens"](https://www.lesswrong.com/posts/AcKRB8wDpdaN6v6ru/interpreting-gpt-the-logit-lens). This model ties its output head to the embedding table and ends with a single LayerNorm, so the lens is exactly the model's own read-out, applied early.
+With the trained weights (the default), the lens moves: at the "!" of "hello!", the stream read out straight after the embedding guesses one letter, and after each block it settles on a space, the model's answer. Switch to random init and each block's update is only about 1% of the stream, so the lens hardly moves from layer to layer. In large trained models the read-out typically sharpens towards the final prediction as the layers go by; the idea and the name come from ["interpreting GPT: the logit lens"](https://www.lesswrong.com/posts/AcKRB8wDpdaN6v6ru/interpreting-gpt-the-logit-lens). This model ties its output head to the embedding table and ends with a single LayerNorm, so the lens is exactly the model's own read-out, applied part-way up the stack.
 
 <Layer kind="concept">
 
@@ -145,7 +145,7 @@ A `for` loop and a final tied projection. That's the whole stack.
 - A decoder is one block stacked $N$ times; each block reads the residual stream and adds to it.
 - Stacking is function composition: $x_{l+1} = x_l + \Delta^{\text{attn}}_l + \Delta^{\text{ffn}}_l$.
 - Higher blocks work on richer features: by then every position has mixed with the earlier ones several times.
-- The logit lens reads the stream early with the final LayerNorm and head; with trained weights it settles on the answer block by block.
+- The logit lens applies the final LayerNorm and head part-way up the stack, not only at the top; with trained weights it settles on the answer block by block.
 
 <Keep>Depth adds blocks; the embedding and the head are paid for once.</Keep>
 
