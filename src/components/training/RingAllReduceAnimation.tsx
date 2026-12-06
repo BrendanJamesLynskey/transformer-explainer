@@ -27,6 +27,7 @@ import { sampleBatch, splitIds } from "@/lib/training/data";
 import { lossAndGrads } from "@/lib/training/model-grad";
 import { PART1_MODEL } from "@/lib/training/trainer";
 import { mulberry32 } from "@/lib/transformer/random";
+import { ColourKey } from "@/components/ui/ColourKey";
 import { OKABE_ITO } from "@/lib/viz/palette";
 
 import { useCorpus, useTrainedWeights } from "./useTrainingData";
@@ -261,6 +262,21 @@ export default function RingAllReduceAnimation({
           );
         })}
       </svg>
+      <ColourKey
+        items={[
+          ...CHUNK_COLOUR.map((c, i) => ({
+            label: `Chunk ${i + 1}`,
+            colour: c,
+          })),
+          { label: "Faint: partly summed", colour: "#7f7f7f", opacity: 0.45 },
+          { label: "Solid, ✓: fully summed", colour: "#7f7f7f" },
+          {
+            label: "Outlined, on the arrow: being sent",
+            colour: "none",
+            outline: true,
+          },
+        ]}
+      />
     </div>
   );
 

@@ -25,6 +25,7 @@ import {
   type BpeState,
 } from "@/lib/anim/training/bpe-steps";
 import { ALPHABET } from "@/lib/transformer/tokenizer";
+import { ColourKey } from "@/components/ui/ColourKey";
 import { OKABE_ITO } from "@/lib/viz/palette";
 
 import { useCorpus } from "./useTrainingData";
@@ -203,6 +204,23 @@ export default function BpeAnimation({
           </g>
         ))}
       </svg>
+      <ColourKey
+        items={[
+          { label: "The pair merged this step", colour: OKABE_ITO.blue },
+          { label: "Other pair counts", colour: OKABE_ITO.sky, opacity: 0.35 },
+          {
+            label: "Token just made by the merge (outlined)",
+            colour: OKABE_ITO.blue,
+            opacity: 0.45,
+            outline: true,
+          },
+          {
+            label: "Other tokens (alternating shades only separate them)",
+            colour: OKABE_ITO.green,
+            opacity: 0.3,
+          },
+        ]}
+      />
     </div>
   );
 

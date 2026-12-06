@@ -26,6 +26,7 @@ import {
   heroStates,
 } from "@/lib/anim/training/hero-steps";
 import { ALPHABET } from "@/lib/transformer/tokenizer";
+import { ColourKey } from "@/components/ui/ColourKey";
 import { MUTED, OKABE_ITO } from "@/lib/viz/palette";
 
 import { useCorpus } from "./useTrainingData";
@@ -301,6 +302,26 @@ export default function TrainingLoopHero({
           />
         )}
       </svg>
+      <ColourKey
+        items={[
+          {
+            label:
+              "Forward: probability on the right next character (darker: higher)",
+            colour: OKABE_ITO.purple,
+            opacity: 0.6,
+          },
+          {
+            label: "Loss at that position (darker: higher)",
+            colour: OKABE_ITO.vermillion,
+            opacity: 0.5,
+          },
+          {
+            label: "Group the backward pass is in (outlined)",
+            colour: "none",
+            outline: true,
+          },
+        ]}
+      />
     </div>
   );
 

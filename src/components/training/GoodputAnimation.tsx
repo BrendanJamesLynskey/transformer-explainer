@@ -25,6 +25,7 @@ import {
   youngInterval,
   type Segment,
 } from "@/lib/training/systems";
+import { ColourKey } from "@/components/ui/ColourKey";
 import { OKABE_ITO } from "@/lib/viz/palette";
 
 const SELECT =
@@ -213,6 +214,18 @@ export default function GoodputAnimation({
           </text>
         ))}
       </svg>
+      <ColourKey
+        items={[
+          { label: "Training (kept)", colour: FILL.work },
+          { label: "Checkpoint", colour: FILL.checkpoint },
+          {
+            label: "Lost: work since the last checkpoint",
+            colour: OKABE_ITO.vermillion,
+            mark: "hatch",
+          },
+          { label: "Restarting", colour: "#7f7f7f", mark: "hatch" },
+        ]}
+      />
     </div>
   );
 

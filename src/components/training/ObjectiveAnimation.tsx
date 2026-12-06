@@ -26,6 +26,7 @@ import { fromWeights } from "@/lib/training/params";
 import { PART1_MODEL } from "@/lib/training/trainer";
 import { initModelWeights } from "@/lib/transformer/init";
 import { ALPHABET } from "@/lib/transformer/tokenizer";
+import { ColourKey } from "@/components/ui/ColourKey";
 import { OKABE_ITO } from "@/lib/viz/palette";
 
 import { ModelChoice, type ModelKind } from "./ModelChoice";
@@ -277,6 +278,45 @@ export default function ObjectiveAnimation({
               : `position ${s.pos} of ${S}`}
         </text>
       </svg>
+      <ColourKey
+        items={
+          showGrad
+            ? [
+                {
+                  label: "Gradient < 0 (the target: push up)",
+                  colour: OKABE_ITO.blue,
+                },
+                {
+                  label: "Gradient > 0 (push down)",
+                  colour: OKABE_ITO.orange,
+                  opacity: 0.6,
+                },
+              ]
+            : s.phase === "logits" || s.phase === "softmax"
+              ? [
+                  {
+                    label:
+                      s.phase === "logits"
+                        ? "Logit per character"
+                        : "Probability per character",
+                    colour: OKABE_ITO.purple,
+                    opacity: 0.6,
+                  },
+                ]
+              : [
+                  {
+                    label: "The target character (outlined)",
+                    colour: OKABE_ITO.blue,
+                    outline: true,
+                  },
+                  {
+                    label: "Other characters",
+                    colour: OKABE_ITO.purple,
+                    opacity: 0.6,
+                  },
+                ]
+        }
+      />
     </div>
   );
 
