@@ -10,6 +10,7 @@ const ANIMATIONS = [
   ["/learn/01-overview", "overview-hero"],
   ["/learn/02-embeddings", "embedding-animation"],
   ["/learn/03-attention", "attention-animation"],
+  ["/learn/03-attention", "heads-split-animation"],
   ["/learn/04-ffn", "ffn-animation"],
   ["/learn/05-layernorm-residuals", "layernorm-animation"],
   ["/learn/06-stacking", "stacking-animation"],
@@ -266,4 +267,93 @@ test.describe("phone labels", () => {
       expect(small).toEqual([]);
     });
   }
+});
+
+test("the heads animation cuts the vector into slices and joins the outputs", async ({
+  page,
+}) => {
+  await page.route("**/api/events", (r) =>
+    r.fulfill({ json: { ok: true, data: { written: 0 } } }),
+  );
+  await page.goto("/learn/03-attention");
+  await expect(page.locator("[data-pending-widget]")).toHaveCount(0);
+  const fig = page.getByTestId("heads-split-animation");
+  await expect(fig).toBeVisible({ timeout: 30_000 });
+  await fig.scrollIntoViewIfNeeded();
+  await pause(fig);
+  const reset = fig.getByRole("button", { name: "Reset to the first step" });
+  const forward = fig.getByRole("button", { name: "Step forward" });
+  await reset.click();
+  expect(await step(fig)).toBe(0);
+  // the stream only: no slices yet, the update row is empty
+  await expect(fig.getByTestId("heads-slices")).toHaveCount(0);
+  await expect(fig.getByTestId("heads-out")).toHaveAttribute(
+    "data-filled",
+    "false",
+  );
+  // project, then split: two slices of 8
+  await forward.click();
+  await forward.click();
+  await expect(fig.getByTestId("heads-slice-0")).toBeVisible();
+  await expect(fig.getByTestId("heads-slice-1")).toBeVisible();
+  // attend: each head has its weights and output
+  await forward.click();
+  await expect(fig.getByTestId("heads-attn-0")).toHaveAttribute(
+    "data-filled",
+    "true",
+  );
+  await expect(fig.getByTestId("heads-out")).toHaveAttribute(
+    "data-filled",
+    "true",
+  );
+  // join, then W_o
+  await forward.click();
+  await expect(fig.getByTestId("heads-joined-slices")).toBeVisible();
+  await forward.click();
+  await expect(fig.getByTestId("heads-update")).toBeVisible();
+  // the vector toggle restarts from the first step
+  await fig.getByRole("combobox", { name: "Heads vector" }).selectOption("V");
+  expect(await step(fig)).toBe(0);
+  await reset.click();
+  expect(await step(fig)).toBe(0);
+});
+
+test("the KV cache grids are labelled and the newest column is outlined", async ({
+  page,
+}) => {
+  await page.route("**/api/events", (r) =>
+    r.fulfill({ json: { ok: true, data: { written: 0 } } }),
+  );
+  await page.goto("/learn/08-kv-cache");
+  await expect(page.locator("[data-pending-widget]")).toHaveCount(0);
+  const fig = page.getByTestId("kv-cache-animation");
+  await expect(fig).toBeVisible({ timeout: 30_000 });
+  await fig.scrollIntoViewIfNeeded();
+  await pause(fig);
+  await fig.getByRole("button", { name: "Reset to the first step" }).click();
+  // the axes are named from the first step
+  await expect(fig.getByTestId("kv-row-axis-0-0-K")).toHaveText("8 numbers");
+  await expect(fig.getByTestId("kv-col-axis-0-0-K")).toContainText("positions");
+  await expect(fig.getByTestId("kv-callout-K")).toHaveCount(0);
+  // after the prefill the last of the 3 columns is outlined and called out
+  await fig.getByRole("button", { name: "Step forward" }).click();
+  await expect(fig.getByTestId("kv-newest-0-0-K")).toBeVisible();
+  await expect(fig.getByTestId("kv-callout-K")).toContainText(
+    "one token's key",
+  );
+  await expect(fig.getByTestId("kv-attn-label-0-0")).toContainText(
+    "one weight per cached position",
+  );
+});
+
+test("the cache-grid diagram lists every head and the byte sums", async ({
+  page,
+}) => {
+  await page.goto("/learn/08-kv-cache");
+  const d = page.getByTestId("kv-grids-diagram");
+  await d.scrollIntoViewIfNeeded();
+  await expect(d.getByTestId("kv-diagram-head-1-1")).toBeVisible();
+  await expect(d).toContainText("256 B per position");
+  await expect(d).toContainText("128 KiB per token");
+  await expect(d).toContainText("32 query heads");
 });
