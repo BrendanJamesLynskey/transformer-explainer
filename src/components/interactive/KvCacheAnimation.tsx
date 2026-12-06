@@ -270,7 +270,7 @@ export default function KvCacheAnimation({
     <AnimationPanel
       testId={testId}
       title={title}
-      summary="The prompt is read in one pass that fills the KV cache for every prompt position; then each new token adds one column per head and its query reads the whole cache. A counter shows the positions and bytes held. Every number is the model's, on your prompt."
+      summary="The prompt is read in one pass that fills the KV cache for every prompt position; then each new token adds one column per head and its query reads the whole cache. In each grid a column is one position's key (or value), a vector of 8 numbers, one per row. A counter shows the positions and bytes held. Every number is the model's, on your prompt."
       stepper={st}
       stepLabel="step"
       caption={kvCaption(s)}
