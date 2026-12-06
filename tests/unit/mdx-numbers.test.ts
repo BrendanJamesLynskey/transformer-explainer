@@ -60,8 +60,8 @@ async function render(source: string): Promise<string> {
 }
 
 describe("chapter numbers (brief 32)", () => {
-  it("finds all 7 Decoder and 16 Training chapters", () => {
-    expect(chapters.filter((c) => c.part === "decoder")).toHaveLength(7);
+  it("finds all 8 Decoder and 16 Training chapters", () => {
+    expect(chapters.filter((c) => c.part === "decoder")).toHaveLength(8);
     expect(chapters.filter((c) => c.part === "training")).toHaveLength(16);
   });
 

@@ -21,7 +21,7 @@ const ENTRY_POINTS = [
     href: "/learn",
     title: "Decoder",
     blurb:
-      "How the decoder runs: seven short chapters, from token embeddings to sampling. Toggle the Concept, Maths and Code layers to choose your depth.",
+      "How the decoder runs: eight short chapters, from token embeddings to sampling and the KV cache. Toggle the Concept, Maths and Code layers to choose your depth.",
     cta: "Start the Decoder chapters →",
   },
   {

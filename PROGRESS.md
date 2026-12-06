@@ -1022,3 +1022,15 @@ attention-growth,rounding,memory}-steps.ts`), frame-tested against
 
 - [x] The `/about` credit now reads "Built by Brendan Lynskey" (the link,
       classes and position are unchanged; e2e and smoke checks updated).
+
+## Brief TE-KV — chapter 8, the KV cache (2026-12-06)
+
+- [x] `content/decoder/08-kv-cache.mdx`: what is cached, how it builds up
+      (prefill, decode), what it saves and costs, why it matters for
+      serving; three checks (d08-q1..q3), Remember box with one Keep.
+- [x] `KvCacheAnimation` (`src/lib/anim/kv-steps.ts`): the traced model's own
+      K, V and attention weights, an empty step then a write and a read step
+      per round, a counter of positions, bytes and work with and without the
+      cache. Chapter 7 links to it; the `/foundations` glossary has the term.
+- [x] Tests: 24 chapters, 72 checks; `tests/unit/kv-steps.test.ts`;
+      e2e counter test and the shared animation tests for the new page.

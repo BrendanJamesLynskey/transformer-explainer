@@ -22,6 +22,7 @@ const PAGES = [
   "/learn/05-layernorm-residuals",
   "/learn/06-stacking",
   "/learn/07-sampling",
+  "/learn/08-kv-cache",
   "/playground",
   "/about",
   "/signin",

@@ -47,6 +47,11 @@ export const SECTIONS = [
     title: "Sampling",
     summary: "Logits → next token. Greedy, temperature, top-k, top-p.",
   },
+  {
+    slug: "08-kv-cache",
+    title: "The KV cache",
+    summary: "What generation stores, how it builds up, and what it costs.",
+  },
 ] as const;
 
 export type SectionSlug = (typeof SECTIONS)[number]["slug"];

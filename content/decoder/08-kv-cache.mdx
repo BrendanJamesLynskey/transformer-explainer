@@ -1,0 +1,180 @@
+Generating text re-reads the same earlier tokens at every step, and what they contribute never changes. The KV cache stores it once. Below, a prompt is read in one pass that fills the cache, then each new token adds one column per head and its query reads the whole cache; the counter shows how many positions and bytes the cache holds.
+
+<KvCacheAnimation>
+  <Eq
+    label="At position p the new key k p and value v p are appended to the cache, so K becomes K stacked on k p and V becomes V stacked on v p; the output is softmax of q p times K transposed over the square root of d head, times V; the cache holds 2 times layers times key-value heads times d head times positions times bytes per number"
+    tex="\begin{gathered} \htmlClass{hl-write}{K \leftarrow \begin{bmatrix} K \\ k_p \end{bmatrix}, \quad V \leftarrow \begin{bmatrix} V \\ v_p \end{bmatrix}} \\ \htmlClass{hl-read}{o_p = \operatorname{softmax}\!\left( \frac{q_p K^{\top}}{\sqrt{d_{\text{head}}}} \right) V} \\ \htmlClass{hl-size}{\text{bytes} = 2 \cdot L \cdot H_{kv} \cdot d_{\text{head}} \cdot T \cdot b} \end{gathered}"
+  />
+</KvCacheAnimation>
+
+<Layer kind="concept">
+
+<span id="d-kv-cache" />
+
+**What is cached.** In every block, each position makes a **query**, a **key** and a **value** for each head ([chapter 3](/learn/03-attention)). The keys and values of a position depend only on that position and the ones before it, and the causal mask means a later token can never change them. So once position `j` has its key and value in a block, they are the same at every later step. Generation keeps them: that stored pile of keys and values, per block and per head, is the **KV cache**. The queries are not stored, because a query is used once, by its own position, and then it is finished with.
+
+<span id="d-buildup" />
+
+**How it builds up.** The cache grows in two phases, both in the animation.
+
+- **Prefill.** The prompt goes through the model in one pass. Every prompt position writes its key and value in every block and head, so a 3-token prompt fills 3 columns in each of the toy model's 8 grids (2 blocks, 2 heads, a K grid and a V grid each) at once. The newest prompt position's query then reads them, and its output gives the first new token.
+- **Decode.** Each generated token goes through the model alone. It writes one new key and one new value, one column in each head's grid, and its query reads the whole cache, itself included. The columns already there are not touched.
+
+The counter shows the result: the cache grows by the same amount at every decode step, so its size is a straight line in the number of positions.
+
+<span id="d-cost" />
+
+**What it saves.** Without a cache, the step that produces token `t` would run all `t` positions through every block again, only to recompute keys and values that are identical to last time. Over a generation, that is about the square of the length in work. With a cache, each decode step runs only the new position. The "positions run through the model" counter shows the gap: for the animation's 3-character prompt, run until the context is full, the cache needs <V v="decoder.kvWorkCached" /> positions of work and recomputing every round would need <V v="decoder.kvWorkNaive" />, in a context of only 8. What the cache does not remove is the **read**: the new query still scores against every cached key, so each step reads more cache than the one before.
+
+**What it costs.** Memory. Every cached position takes
+
+$$
+\begin{aligned}
+\text{per position} &= 2 \times L \times H_{kv} \\
+&\quad \times d_{\text{head}} \times b
+\end{aligned}
+$$
+
+where the 2 is one key and one value, $L$ is the number of blocks (layers), $H_{kv}$ the number of key-value heads, $d_{\text{head}}$ the numbers in one head's key, and $b$ the bytes per number. The toy model has $L = 2$, $H_{kv} = 2$ and $d_{\text{head}} = 8$, and the counter stores each number in 4 bytes: <V v="decoder.kvBytesPerPosition" /> bytes per position, <V v="decoder.kvBytesFull" sep /> bytes when all 8 positions are filled.
+
+A real model makes this large. Llama 3 8B ([Table 3 of the Llama 3 paper](https://arxiv.org/abs/2407.21783): 32 layers, 32 attention heads over a model dimension of 4,096, so 128 numbers a head, and 8 key-value heads; the 8,192-token context and the use of grouped-query attention are in [Meta's model card](https://github.com/meta-llama/llama3/blob/main/MODEL_CARD.md)) has 32 layers, 8 key-value heads of 128 numbers each, and, taking the cache as held in BF16, 2 bytes a number (the usual choice). That is $2 \times 32 \times 8 \times 128 \times 2$ = <V v="decoder.kvLlamaKiBPerToken" /> KiB for each token, so one session at its 8,192-position context holds <V v="decoder.kvLlamaGiB8k" d={0} /> GiB of cache, and the same shape at 131,072 positions would hold <V v="decoder.kvLlamaGiB128k" d={0} /> GiB. Those 8 key-value heads are grouped-query attention: the model has 32 query heads sharing 8 key-value heads, so its cache is <V v="decoder.kvLlamaGqaSaving" />&times; smaller than if every query head had its own.
+
+<span id="d-serving" />
+
+**Why it matters for serving.** Each decode step has little arithmetic to do and a lot to read: all the weights once, plus the session's whole cache. That makes decode speed a question of memory bandwidth, and it makes the cache the thing that decides how many sessions fit in memory beside the weights. Long contexts and agents that keep sessions open for many turns make it the biggest memory cost. The common ways to shrink or manage it:
+
+- **Grouped-query attention**: fewer key-value heads than query heads, as above.
+- **Paged KV cache**: store the cache in small fixed-size blocks instead of one long reservation, so memory is not held for tokens that do not exist yet ([PagedAttention, Kwon et al. 2023](https://arxiv.org/abs/2309.06180)).
+- **Prefix caching**: when requests share the start of a prompt, keep and reuse the cache of that shared prefix instead of prefilling it again.
+- **Quantised KV**: store keys and values in 8 or 4 bits instead of 16.
+
+[Inference Architecture Lab](https://inference-architecture-lab.vercel.app) is where these are measured against each other.
+
+</Layer>
+
+<Layer kind="maths">
+
+For one head in one block, let $K_{<p}, V_{<p} \in \mathbb{R}^{p \times d_{\text{head}}}$ be the cached rows of positions $0 \dots p-1$. A decode step for the token at position $p$ with hidden vector $x_p$ computes
+
+$$
+q_p = x_p W_q, \qquad k_p = x_p W_k, \qquad v_p = x_p W_v
+$$
+
+$$
+K_{\le p} = \begin{bmatrix} K_{<p} \\ k_p \end{bmatrix}, \qquad V_{\le p} = \begin{bmatrix} V_{<p} \\ v_p \end{bmatrix}, \qquad o_p = \operatorname{softmax}\!\left( \frac{q_p K_{\le p}^{\top}}{\sqrt{d_{\text{head}}}} \right) V_{\le p}
+$$
+
+The causal mask is what makes this equal to the full computation. Row $p$ of the masked attention pattern is built from $q_p$ and the keys $k_0 \dots k_p$ only, and $k_j$, $v_j$ for $j \lt p$ do not depend on anything after $j$, so reusing them changes nothing. The tests check this on the model's own keys and values: a cached column is identical from one round to the next.
+
+**Work.** For a prompt of $P$ tokens and $n$ generated tokens, positions run through the model:
+
+$$
+\text{with cache: } P + n, \qquad \text{without: } \sum_{i=0}^{n} (P + i) = (n+1)P + \frac{n(n+1)}{2}
+$$
+
+For $P = 3$ and $n = 4$ that is 7 against 25, the figures at the last step of the animation's default run. The no-cache total grows with $n^2$, the cached one linearly. The cached step's attention read still touches $p$ keys, so the scores summed over a whole generation are still quadratic in length, but each is a read of stored numbers instead of a recomputation of keys, values and feed-forward outputs.
+
+**Size.**
+
+$$
+\text{bytes} = 2 \cdot L \cdot H_{kv} \cdot d_{\text{head}} \cdot T \cdot b
+$$
+
+with $T$ positions cached: linear in $T$, in the number of layers and in the key-value heads. With grouped-query attention $H_{kv}$ is the number of key-value heads, not the number of query heads $H$, which divides the cache by $H / H_{kv}$.
+
+</Layer>
+
+<Layer kind="code">
+
+```ts
+// src/lib/anim/kv-steps.ts (excerpt)
+/**
+ * Bytes of KV cache for `positions` positions:
+ * 2 (K and V) × layers × KV heads × head dimension × positions × bytes.
+ */
+export function kvBytes(
+  layers: number,
+  kvHeads: number,
+  dHead: number,
+  positions: number,
+  bytesPerNumber: number,
+): number {
+  return 2 * layers * kvHeads * dHead * positions * bytesPerNumber;
+}
+
+// per round of the generation loop:
+workCached += r.fresh.length; // the prompt, then one position a round
+workNaive += r.pos + 1; //       the whole context, every round
+```
+
+The animation does not store anything of its own. `genStates` (chapter 7's loop) runs the traced forward pass and returns each round's keys and values, `fresh` (the positions written that round) and the attention weights of the newest position; `kvStates` keeps the forward step of each round and turns it into a "write" step and a "read" step.
+
+</Layer>
+
+<CheckYourself>
+
+<Check
+  id="d08-q1"
+  n={1}
+  input="number"
+  v="decoder.kvBytesPerPosition"
+  tol={0}
+  q="The toy model has 2 blocks, 2 heads in each, and 8 numbers in each key and each value; the counter stores every number in 4 bytes. How many bytes does one more cached position add?"
+  href="#d-cost"
+  more="What it costs"
+>
+  <V v="decoder.kvBytesPerPosition" /> bytes: $2 \times 2 \times 2 \times 8
+  \times 4$, one key and one value for each of the 4 heads in the model, 8
+  numbers each, 4 bytes a number. The counter rises by exactly that for every
+  decode step.
+</Check>
+
+<Check
+  id="d08-q2"
+  n={2}
+  choices={[
+    "None: earlier keys and values cannot change, so only the new token's key and value are written",
+    "All of them: the new token changes what every earlier position attends to",
+    "Only the last block's, because the earlier blocks are already done",
+  ]}
+  answer={0}
+  q="A new token has just been generated. Which of the earlier positions' cached keys and values does the model recompute?"
+  href="#d-kv-cache"
+  more="What is cached"
+>
+  None. The causal mask means a position never attends to a later one, so the
+  new token cannot change anything an earlier position computed, in any block.
+  In the animation the earlier columns stay as they were and one column is added
+  to each head's grids.
+</Check>
+
+<Check
+  id="d08-q3"
+  n={3}
+  input="number"
+  v="decoder.kvLlamaKiBPerToken"
+  tol={0}
+  unit="KiB"
+  q="Llama 3 8B has 32 layers and 8 key-value heads of 128 numbers each, stored in BF16 (2 bytes). How many KiB of cache does each token add?"
+  href="#d-cost"
+  more="What it costs"
+>
+  <V v="decoder.kvLlamaKiBPerToken" /> KiB: $2 \times 32 \times 8 \times 128
+  \times 2 = 131{,}072$ bytes, and 131,072 / 1,024 = 128. Its 8,192-position
+  context therefore holds <V v="decoder.kvLlamaGiB8k" d={0} /> GiB per session.
+</Check>
+
+</CheckYourself>
+
+<Remember>
+
+- A position's key and value depend only on tokens up to it, so the causal mask makes them permanent: they are stored once, per block and per head, and reused.
+- Prefill writes keys and values for the whole prompt in one pass; each decode step adds one column per head per block, and its query reads the whole cache.
+- The cache removes the recomputation, so the work grows with the length instead of its square, but each step still reads the whole cache.
+- Memory grows linearly with the positions $T$ held: 2 (key and value) times layers $L$, key-value heads $H_{kv}$, head size $d_h$ and bytes per number $b$. It limits how many long sessions a server holds beside the weights.
+
+<Keep>
+  $\text{bytes} = 2LH_{kv}d_{h}Tb$
+</Keep>
+
+</Remember>

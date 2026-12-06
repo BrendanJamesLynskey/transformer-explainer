@@ -11,7 +11,7 @@ test.describe("learn", () => {
       page.getByRole("heading", { name: /the decoder, step by step/i }),
     ).toBeVisible();
 
-    // Sections 01 through 07 should all be shipped and clickable as links.
+    // Sections 01 through 08 should all be shipped and clickable as links.
     for (const name of [
       "Overview",
       "Embeddings",
@@ -20,6 +20,7 @@ test.describe("learn", () => {
       "LayerNorm & residuals",
       "Stacking blocks",
       "Sampling",
+      "The KV cache",
     ]) {
       await expect(
         page.getByRole("link", { name: new RegExp(`^${name}$`) }),

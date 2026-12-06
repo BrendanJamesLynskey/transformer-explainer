@@ -12,6 +12,12 @@
  */
 import results from "@/data/training/results.json";
 import trainedHeads from "@/data/decoder/trained-heads.json";
+import {
+  KV_BYTES_PER_NUMBER,
+  LLAMA3_8B,
+  kvBytes,
+  kvStates,
+} from "@/lib/anim/kv-steps";
 import { OPTIM2D, VALLEY } from "@/lib/anim/training/optim2d-steps";
 import { MIXED_ADAM, bytesPerParam } from "@/lib/training/memory";
 import { causalMask } from "@/lib/transformer/attention";
@@ -60,6 +66,18 @@ function race(kind: string): number {
   const i = OPTIM2D.findIndex((o) => o.kind === kind);
   if (i < 0) throw new Error(`no ${kind} in the race`);
   return i;
+}
+
+/** Cache bytes of Llama 3 8B (chapter 8) for `positions` positions. */
+function llamaBytes(positions: number): number {
+  const m = LLAMA3_8B;
+  return kvBytes(m.layers, m.kvHeads, m.dHead, positions, m.bytesPerNumber);
+}
+
+/** Chapter 8's default run: the last state's counters for the prompt "the". */
+function demoRun() {
+  const st = kvStates("the", C, trainedWeights());
+  return st[st.length - 1]!;
 }
 
 /** Each value, computed on first use. */
@@ -112,6 +130,24 @@ const VALUES: Record<string, () => number | string> = {
   "decoder.top1AtT05": () => softmax(applyTemperature(EXAMPLE_LOGITS, 0.5))[0]!,
   "decoder.topP09Kept": () =>
     topPMask(EXAMPLE_LOGITS, 0.9).filter((v) => v !== -Infinity).length,
+  /** Chapter 8: the toy model's cache, 2 × blocks × heads × d_head × 4 bytes per position. */
+  "decoder.kvBytesPerPosition": () =>
+    kvBytes(C.n_blocks, C.n_heads, dHead, 1, KV_BYTES_PER_NUMBER),
+  /** The toy model's cache with all seq_len positions filled. */
+  "decoder.kvBytesFull": () =>
+    kvBytes(C.n_blocks, C.n_heads, dHead, C.seq_len, KV_BYTES_PER_NUMBER),
+  /** With the prompt "the": positions run through the model by a full context, with the cache. */
+  "decoder.kvWorkCached": () => demoRun().workCached,
+  /** The same without a cache: every round reruns the whole context. */
+  "decoder.kvWorkNaive": () => demoRun().workNaive,
+  /** Llama 3 8B, BF16: cache bytes one token adds, in KiB. */
+  "decoder.kvLlamaKiBPerToken": () => llamaBytes(1) / 1024,
+  /** Llama 3 8B, BF16, 8,192 positions (its context length), in GiB. */
+  "decoder.kvLlamaGiB8k": () => llamaBytes(8192) / 2 ** 30,
+  /** The same config at 131,072 positions, in GiB. */
+  "decoder.kvLlamaGiB128k": () => llamaBytes(131072) / 2 ** 30,
+  /** Cache bytes per token if Llama 3 8B kept a key-value head per query head, over its actual 8. */
+  "decoder.kvLlamaGqaSaving": () => LLAMA3_8B.queryHeads / LLAMA3_8B.kvHeads,
 
   // ── Training ───────────────────────────────────────────────
   /** Chapter 5's valley: plain SGD is stable for η < 2 / (steepest curvature). */
