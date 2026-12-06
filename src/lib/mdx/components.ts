@@ -8,6 +8,7 @@
  */
 import type { MDXRemoteProps } from "next-mdx-remote/rsc";
 
+import { KvGridsDiagram } from "@/components/viz/KvGridsDiagram";
 import { AttentionWidget } from "@/components/interactive/AttentionWidget";
 import { EmbeddingWidget } from "@/components/interactive/EmbeddingWidget";
 import { FFNWidget } from "@/components/interactive/FFNWidget";
@@ -17,6 +18,7 @@ import {
   EmbeddingAnimation,
   FFNAnimation,
   GenerationAnimation,
+  HeadsSplitAnimation,
   KvCacheAnimation,
   LayerNormAnimation,
   OverviewHero,
@@ -89,7 +91,9 @@ export const mdxComponents: NonNullable<MDXRemoteProps["components"]> = {
   LayerNormAnimation,
   StackingAnimation,
   GenerationAnimation,
+  HeadsSplitAnimation,
   KvCacheAnimation,
+  KvGridsDiagram,
   // Part 2 (Training): animations, the live trainer, recorded results.
   TrainingLoopHero,
   LiveTrainerPanel,

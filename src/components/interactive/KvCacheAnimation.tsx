@@ -70,13 +70,16 @@ export default function KvCacheAnimation({
   // ─── layout: one cell per (block, head): a K grid, a V grid and, under
   // the K grid, the newest query's attention weights ───────────────────────
   const kc = 18;
-  const kr = 6;
+  const kr = 8;
+  const gutter = 18;
   const gw = S * kc;
   const gh = s.dHead * kr;
   const stripH = 12;
-  const cellH = fs(11) + 8 + gh + 8 + stripH + fs(11) + 14;
+  // under each grid: the column-axis line and the callout line
+  const axisH = 2 * (fs(10) + 3);
+  const cellH = fs(11) + 8 + gh + axisH + 8 + stripH + fs(11) + 14;
   const perRow = phone ? 1 : s.nHeads;
-  const cellW = 2 * gw;
+  const cellW = 2 * gw + gutter;
   const gapX = (W - perRow * cellW) / (perRow + 1);
   const cells = Array.from({ length: s.nBlocks * s.nHeads }, (_, ci) => ({
     b: Math.floor(ci / s.nHeads),
@@ -133,7 +136,7 @@ export default function KvCacheAnimation({
         viewBox={`0 0 ${W} ${H}`}
         className="mx-auto w-full text-neutral-800 dark:text-neutral-200"
         role="img"
-        aria-label="The KV cache of every block and head: a grid of keys and a grid of values with one column per cached position, empty slots dashed, and under each key grid the attention weights of the newest query over the cached positions"
+        aria-label="The KV cache of every block and head: a grid of keys and a grid of values with one column per cached position, empty slots dashed, and the newest column outlined, and under each key grid one attention weight per cached position from the newest query"
       >
         <defs>
           <pattern
@@ -152,7 +155,7 @@ export default function KvCacheAnimation({
           return (
             <g key={`${b}-${h}`} data-testid={`kv-cell-${b}-${h}`}>
               {(["K", "V"] as const).map((k, j) => {
-                const gx = x + j * gw;
+                const gx = x + j * (gw + gutter);
                 const gy = y + fs(11) + 8;
                 return (
                   <g key={k} data-testid={`kv-${b}-${h}-${k}`}>
@@ -175,6 +178,44 @@ export default function KvCacheAnimation({
                       strokeWidth={lit("write") ? 2.5 : 1.2}
                       strokeDasharray="3 3"
                     />
+                    <text
+                      transform={`translate(${gx - 5} ${gy + gh / 2}) rotate(-90)`}
+                      textAnchor="middle"
+                      fontSize={fs(10)}
+                      fill="currentColor"
+                      data-testid={`kv-row-axis-${b}-${h}-${k}`}
+                    >
+                      {s.dHead} numbers
+                    </text>
+                    <text
+                      x={gx}
+                      y={gy + gh + fs(10) + 2}
+                      fontSize={fs(10)}
+                      fill="currentColor"
+                      data-testid={`kv-col-axis-${b}-${h}-${k}`}
+                    >
+                      {phone ? "positions →" : "cached positions →"}
+                    </text>
+                    {s.positions > 0 && b === 0 && h === 0 && (
+                      <text
+                        x={
+                          gx +
+                          (s.positions - 1 >= S - 3
+                            ? s.positions * kc - 1
+                            : (s.positions - 1) * kc)
+                        }
+                        y={gy + gh + 2 * (fs(10) + 3) - 1}
+                        textAnchor={s.positions - 1 >= S - 3 ? "end" : "start"}
+                        fontSize={fs(10)}
+                        fontWeight={600}
+                        fill="currentColor"
+                        data-testid={`kv-callout-${k}`}
+                      >
+                        {phone
+                          ? `↑ ${k === "K" ? "key" : "value"}`
+                          : `↑ one token's ${k === "K" ? "key" : "value"}`}
+                      </text>
+                    )}
                     {c[k].map((row, i) => (
                       <g
                         key={i}
@@ -198,6 +239,18 @@ export default function KvCacheAnimation({
                             />
                           );
                         })}
+                        {i === s.positions - 1 && (
+                          <rect
+                            x={gx + i * kc - 1}
+                            y={gy - 1}
+                            width={kc + 1}
+                            height={gh + 2}
+                            fill="none"
+                            stroke={PART_COLOUR.attn}
+                            strokeWidth={2}
+                            data-testid={`kv-newest-${b}-${h}-${k}`}
+                          />
+                        )}
                         {s.phase === "write" && s.fresh.includes(i) && (
                           <rect
                             x={gx + i * kc - 0.5}
@@ -218,7 +271,7 @@ export default function KvCacheAnimation({
               <g data-testid={`kv-attn-${b}-${h}`}>
                 {Array.from({ length: S }, (_, i) => {
                   const w = reading ? (s.attn[b]?.[h]?.[i] ?? 0) : 0;
-                  const ay = y + fs(11) + 8 + gh + 8;
+                  const ay = y + fs(11) + 8 + gh + axisH + 8;
                   return (
                     <g key={i}>
                       <rect
@@ -246,14 +299,15 @@ export default function KvCacheAnimation({
                 })}
                 <text
                   x={x}
-                  y={y + fs(11) + 8 + gh + 8 + stripH + fs(11) + 2}
+                  y={y + fs(11) + 8 + gh + axisH + 8 + stripH + fs(11) + 2}
+                  data-testid={`kv-attn-label-${b}-${h}`}
                   fontSize={fs(11)}
                   fill="currentColor"
                   fontWeight={lit("read") ? 700 : 400}
                 >
-                  {reading
-                    ? `the query at position ${s.pos} reads ${s.positions} keys`
-                    : "attention weights of the newest query"}
+                  {phone
+                    ? "one weight per cached position"
+                    : "newest query: one weight per cached position"}
                 </text>
               </g>
             </g>

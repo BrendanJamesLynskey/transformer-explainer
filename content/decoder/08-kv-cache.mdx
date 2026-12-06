@@ -22,6 +22,12 @@ Generating text re-reads the same earlier tokens at every step, and what they co
 
 The counter shows the result: the cache grows by the same amount at every decode step, so its size is a straight line in the number of positions.
 
+<span id="d-grids" />
+
+**Where the grids come from.** The grids in the animation are the leaves of this tree: the model has blocks, each block has heads, and each head keeps one K grid and one V grid. Adding up one column of every grid gives the bytes one position costs. Below it, the same sum for Llama 3 8B, where grouped-query attention lets 32 query heads share 8 key-value heads, so only 8 heads' keys and values are stored.
+
+<KvGridsDiagram />
+
 <span id="d-cost" />
 
 **What it saves.** Without a cache, the step that produces token `t` would run all `t` positions through every block again, only to recompute keys and values that are identical to last time. Over a generation, that is about the square of the length in work. With a cache, each decode step runs only the new position. The "positions run through the model" counter shows the gap: for the animation's 3-character prompt, run until the context is full, the cache needs <V v="decoder.kvWorkCached" /> positions of work and recomputing every round would need <V v="decoder.kvWorkNaive" />, in a context of only 8. What the cache does not remove is the **read**: the new query still scores against every cached key, so each step reads more cache than the one before.

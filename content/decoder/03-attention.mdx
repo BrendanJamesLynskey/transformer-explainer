@@ -51,6 +51,10 @@ are put back side by side (8 + 8 = 16) and mixed by one more matrix, $W_o$.
 Splitting does not change the total: a block still makes 16 key and 16 value
 numbers per position, however many heads it has.
 
+Below, one position goes through that split. Step through it: the stream becomes a key (or a query or a value, chosen below the animation), the 16 numbers are cut into two coloured slices of 8, each head attends on its own slice, and the two outputs of 8 are joined back into 16 and mixed by $W_o$. The queries and values are cut in exactly the same way as the keys.
+
+<HeadsSplitAnimation />
+
 <span id="d-widget" />
 
 Try it below. The four panels are the actual values from one block of
