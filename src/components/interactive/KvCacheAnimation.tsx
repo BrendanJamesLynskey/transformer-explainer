@@ -100,7 +100,8 @@ export default function KvCacheAnimation({
         <p>
           Cached: <strong data-testid="kv-positions">{s.positions}</strong> of{" "}
           {S} positions · <strong data-testid="kv-bytes">{fmt(s.bytes)}</strong>{" "}
-          bytes ({fmt(fullBytes)} when the context is full)
+          bytes ({fmt(fullBytes)} at the end: the last token drawn is never run,
+          so it is never cached)
         </p>
         <div
           aria-hidden="true"
