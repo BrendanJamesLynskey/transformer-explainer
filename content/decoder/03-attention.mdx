@@ -178,7 +178,7 @@ exact function `verify-maths` checks against the PyTorch fixtures.
 <Remember>
 
 - Each position asks with a query, answers with a key and offers a value; a score is $q \cdot k / \sqrt{d_k}$.
-- The causal mask sets future scores to $-\infty$, so a position sees only itself and what came before.
+- The causal mask $M$ adds $-\infty$ to future scores (and 0 elsewhere), so a position sees only itself and what came before.
 - A softmax turns each row of scores into weights that sum to 1; the output is the weighted sum of the values.
 - Multi-head attention runs several heads on slices of $d_{\text{model}}$, joins them and projects with $W_o$.
 
