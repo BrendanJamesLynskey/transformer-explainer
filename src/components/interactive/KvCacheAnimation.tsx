@@ -211,7 +211,9 @@ export default function KvCacheAnimation({
                         fill="currentColor"
                         data-testid={`kv-callout-${k}`}
                       >
-                        {`↑ one token's ${k === "K" ? "key" : "value"}`}
+                        {phone
+                          ? `↑ ${k === "K" ? "key" : "value"}`
+                          : `↑ one token's ${k === "K" ? "key" : "value"}`}
                       </text>
                     )}
                     {c[k].map((row, i) => (
