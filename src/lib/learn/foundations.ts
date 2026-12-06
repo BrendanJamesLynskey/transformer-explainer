@@ -69,6 +69,11 @@ export const FOUNDATIONS_GLOSSARY: readonly GlossaryTerm[] = [
     what: "the rules that turn logits into a sampled next token",
   },
   {
+    term: "KV cache",
+    href: "/learn/08-kv-cache#d-kv-cache",
+    what: "the keys and values of earlier tokens, stored so each step writes one column instead of recomputing them all",
+  },
+  {
     term: "Training step",
     href: "/training/01-training-loop#t-training-step",
     what: "one batch, one forward and backward pass, one update",

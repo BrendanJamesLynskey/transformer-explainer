@@ -17,6 +17,7 @@ import {
   EmbeddingAnimation,
   FFNAnimation,
   GenerationAnimation,
+  KvCacheAnimation,
   LayerNormAnimation,
   OverviewHero,
   StackingAnimation,
@@ -88,6 +89,7 @@ export const mdxComponents: NonNullable<MDXRemoteProps["components"]> = {
   LayerNormAnimation,
   StackingAnimation,
   GenerationAnimation,
+  KvCacheAnimation,
   // Part 2 (Training): animations, the live trainer, recorded results.
   TrainingLoopHero,
   LiveTrainerPanel,

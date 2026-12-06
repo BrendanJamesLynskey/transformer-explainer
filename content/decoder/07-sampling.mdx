@@ -7,7 +7,7 @@ Generation is a loop: run the model, turn the last position's logits into a dist
   />
 </GenerationAnimation>
 
-The KV cache is why generation is cheap per token and expensive in memory: each round adds one key and one value column per block, and every later token reads them all. [LLM Inference Explained's KV-cache chapter](https://llm-inference-explained.vercel.app/learn/02-kv-cache) takes it from here: how big the cache gets, and what a server does about it.
+The KV cache is why generation is cheap per token and expensive in memory: each round adds one key and one value column per block, and every later token reads them all. [Chapter 8](/learn/08-kv-cache) builds the cache up step by step and counts what it costs, and [LLM Inference Explained's KV-cache chapter](https://llm-inference-explained.vercel.app/learn/02-kv-cache) takes it on from there: what a server does about it.
 
 <Layer kind="concept">
 

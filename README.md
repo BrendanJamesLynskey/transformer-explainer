@@ -139,13 +139,16 @@ does across the corpus (`src/data/decoder/trained-heads.json`) is measured by
 | ![LayerNorm and the residual stream](docs/media/layernorm.gif)           | ![The residual stream through the stack](docs/media/stacking.gif) |
 | ![The generation loop, one token at a time](docs/media/generation.gif)   |                                                                   |
 
-The seven chapters' animations: 01 one token's journey through the whole
+The eight chapters' animations: 01 one token's journey through the whole
 decoder; 02 the embedding lookup and the positional add; 03 attention built
 one query row at a time; 04 the feed-forward network neuron by neuron; 05
 LayerNorm (mean, spread, centre, scale, γ and β) and the residual add; 06
 the residual stream through 1–4 blocks with a logit lens after each; 07 the
 generation loop (logits, temperature, top-k or top-p, a seeded draw,
-append) with the KV cache growing a column per token. The playground's
+append) with the KV cache growing a column per token; 08 the KV cache on
+its own: the prefill writes a key and a value for every prompt position in
+every block and head, each generated token adds one column per head and its
+query reads the whole cache, with a counter of positions and bytes. The playground's
 "step through generation" runs the same loop.
 
 The weights are random (seeded, N(0, 0.02), as at the start of training),
@@ -316,7 +319,7 @@ cp .env.example .env.local            # placeholders are fine for read-only mode
 pnpm dev                              # http://localhost:3000
 ```
 
-Open `http://localhost:3000/learn`, walk through the seven sections, and
+Open `http://localhost:3000/learn`, walk through the eight sections, and
 play with `/playground`. The DB-backed features (comments, progress,
 saved experiments, admin) will silently no-op until you give them a real
 database — they don't crash the page.

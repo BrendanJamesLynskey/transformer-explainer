@@ -14,6 +14,7 @@ const ANIMATIONS = [
   ["/learn/05-layernorm-residuals", "layernorm-animation"],
   ["/learn/06-stacking", "stacking-animation"],
   ["/learn/07-sampling", "generation-animation"],
+  ["/learn/08-kv-cache", "kv-cache-animation"],
   ["/playground", "playground-generation"],
   // Part 2, Training (brief 29A)
   ["/training/01-training-loop", "training-hero"],
@@ -161,6 +162,56 @@ test.describe("reduced motion", () => {
       expect(await step(fig)).toBe(1);
     });
   }
+});
+
+test("the KV cache animation's counter follows the cache", async ({ page }) => {
+  await page.route("**/api/events", (r) =>
+    r.fulfill({ json: { ok: true, data: { written: 0 } } }),
+  );
+  await page.goto("/learn/08-kv-cache");
+  await expect(page.locator("[data-pending-widget]")).toHaveCount(0);
+  const fig = page.getByTestId("kv-cache-animation");
+  await expect(fig).toBeVisible({ timeout: 30_000 });
+  await fig.scrollIntoViewIfNeeded();
+  await pause(fig);
+  const reset = fig.getByRole("button", { name: "Reset to the first step" });
+  const forward = fig.getByRole("button", { name: "Step forward" });
+  await reset.click();
+  // empty cache
+  await expect(fig.getByTestId("kv-positions")).toHaveText("0");
+  await expect(fig.getByTestId("kv-bytes")).toHaveText("0");
+  // prefill: the 3-character prompt writes 3 positions at once,
+  // 3 x 256 bytes (2 x 2 blocks x 2 heads x 8 numbers x 4 bytes each)
+  await forward.click();
+  await expect(fig.getByTestId("kv-positions")).toHaveText("3");
+  await expect(fig.getByTestId("kv-bytes")).toHaveText("768");
+  await expect(fig.getByTestId("kv-0-0-K-col-2")).toHaveAttribute(
+    "data-fresh",
+    "true",
+  );
+  // the read step: nothing is written, the query's weights appear
+  await forward.click();
+  await expect(fig.getByTestId("kv-bytes")).toHaveText("768");
+  await expect(fig.getByTestId("kv-attn-0-0-2")).toBeVisible();
+  // decode: one more column, 256 more bytes
+  await forward.click();
+  await expect(fig.getByTestId("kv-positions")).toHaveText("4");
+  await expect(fig.getByTestId("kv-bytes")).toHaveText("1,024");
+  await expect(fig.getByTestId("kv-0-0-K-col-3")).toHaveAttribute(
+    "data-fresh",
+    "true",
+  );
+  // the cache beats recomputing: 4 positions of work against 3 + 4
+  await expect(fig.getByTestId("kv-work")).toContainText("with the cache 4");
+  await expect(fig.getByTestId("kv-work")).toContainText("without it 7");
+  // a new prompt restarts from the empty cache
+  await fig.getByRole("textbox", { name: "Cache prompt" }).fill("hello");
+  await expect(fig.getByTestId("kv-positions")).toHaveText("0");
+  await forward.click();
+  await expect(fig.getByTestId("kv-positions")).toHaveText("5");
+  await reset.click();
+  expect(await step(fig)).toBe(0);
+  await expect(fig.getByTestId("kv-positions")).toHaveText("0");
 });
 
 test("animations play when scrolled into view and pause when scrolled away", async ({

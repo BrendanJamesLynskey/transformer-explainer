@@ -58,6 +58,10 @@ export const StackingAnimation = dynamic(() => import("./StackingAnimation"), {
   ssr: false,
   loading: placeholder("min-h-[77rem] sm:min-h-[90rem] md:min-h-[52rem]"),
 });
+export const KvCacheAnimation = dynamic(() => import("./KvCacheAnimation"), {
+  ssr: false,
+  loading: placeholder("min-h-[80rem] md:min-h-[52rem]"),
+});
 export const GenerationAnimation = dynamic(
   () => import("./GenerationAnimation"),
   {

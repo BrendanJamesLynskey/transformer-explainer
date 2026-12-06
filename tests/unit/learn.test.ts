@@ -3,7 +3,7 @@
  * and a "What to remember" box, and every numeric answer is the model's or
  * the recorded run's value, printed as the chapter prints its numbers.
  *
- * 1. Structure: each of the 23 chapters has one <CheckYourself> with
+ * 1. Structure: each of the 24 chapters has one <CheckYourself> with
  *    exactly three <Check>s (ids unique, numbered 1-3), and one <Remember>
  *    with three to five takeaways and a <Keep>.
  * 2. Numeric answers: each `k` resolves in results.json and each `v` in the
@@ -86,8 +86,8 @@ const all = chapters.flatMap((c) =>
 );
 
 describe("every chapter: three self-checks and a Remember box", () => {
-  it("finds all 23 chapters", () => {
-    expect(chapters).toHaveLength(23);
+  it("finds all 24 chapters", () => {
+    expect(chapters).toHaveLength(24);
   });
 
   it.each(chapters.map((c) => [c.name, c.source]))("%s", (_name, source) => {
@@ -111,7 +111,7 @@ describe("every chapter: three self-checks and a Remember box", () => {
   it("ids are unique across the site", () => {
     const ids = all.map((c) => c.props.id);
     expect(new Set(ids).size).toBe(ids.length);
-    expect(ids).toHaveLength(69);
+    expect(ids).toHaveLength(72);
   });
 
   it("every self-check has a question, a reason and a link to its section", () => {
