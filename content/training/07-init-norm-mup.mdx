@@ -3,6 +3,7 @@ Before the first step, every weight is a random number, and how large those numb
 <DepthAnimation>
   <Eq
     label="Pre-LN: each block adds its sublayer's output to the residual stream, the sublayer reading a normalised copy. Post-LN: each block normalises the sum of its input and its sublayer's output. The bars measure the root mean square of the residual stream and the norm of each block's weight gradients"
+    where="where $x_l$ is the residual stream after block $l$, $F_l$ that block's sub-layer (attention or feed-forward), $\operatorname{LN}$ a LayerNorm, $\operatorname{RMS}$ the root mean square over the $S$ positions and $D$ numbers of the stream, and $\nabla_{W_l} L$ the gradient of the loss with respect to block $l$'s weights."
     tex="\begin{gathered} \htmlClass{hl-prenorm}{\text{pre-LN: } x_{l+1} = x_l + F_l(\operatorname{LN}(x_l))} \\ \htmlClass{hl-postnorm}{\text{post-LN: } x_{l+1} = \operatorname{LN}(x_l + F_l(x_l))} \\ \htmlClass{hl-resid}{\operatorname{RMS}(x_l) = \sqrt{\tfrac{1}{SD}\textstyle\sum x^2}} \\ \htmlClass{hl-grad}{\|\nabla_{W_l} L\|} \end{gathered}"
   />
 </DepthAnimation>

@@ -3,6 +3,7 @@ A decoder is the same block stacked N times, and the residual stream is what run
 <StackingAnimation>
   <Eq
     label="x 0 equals the token embedding plus the positional vector; each block adds an attention update and a feed-forward update, x l plus 1 equals x l plus delta attention plus delta FFN; the logit lens of x l is the softmax of LN f of x l times E transposed, and at the last layer that is the model's output"
+    where="where $E[t]$ and $P[p]$ are the embedding row of token $t$ and the positional vector of position $p$, $x_l$ the stream after $l$ blocks ($N$ blocks in all), $\Delta^{\text{attn}}_l$ and $\Delta^{\text{ffn}}_l$ block $l$'s attention and feed-forward updates, $\operatorname{LN}_f$ the final LayerNorm and $E^{\top}$ the transposed embedding table."
     tex="\begin{gathered} \htmlClass{hl-x0}{x_0 = E[t] + P[p]} \\ \htmlClass{hl-blk}{x_{l+1} = x_l + \Delta^{\text{attn}}_l + \Delta^{\text{ffn}}_l} \\ \htmlClass{hl-lens}{\operatorname{lens}(x_l) = \operatorname{softmax}\big(\operatorname{LN}_f(x_l)\, E^{\top}\big)}, \quad \text{output} = \operatorname{lens}(x_N) \end{gathered}"
   />
 </StackingAnimation>
@@ -66,6 +67,8 @@ x_{n+1} &= B_n(x_n), \quad n = 0, \dots, N-1 \\
 y &= \operatorname{LN}(x_N)\, E^{\top} && \text{tied output head, } [S, V]
 \end{aligned}
 $$
+
+where $S$ is the number of positions, $V$ the vocabulary size, $E$ the embedding table, $PE$ the positional encoding and $x_n$ the stream after $n$ blocks.
 
 </Layer>
 
@@ -143,7 +146,7 @@ A `for` loop and a final tied projection. That's the whole stack.
 <Remember>
 
 - A decoder is one block stacked $N$ times; each block reads the residual stream and adds to it.
-- Stacking is function composition: $x_{l+1} = x_l + \Delta^{\text{attn}}_l + \Delta^{\text{ffn}}_l$.
+- Stacking is function composition: $x_{l+1} = x_l + \Delta^{\text{attn}}_l + \Delta^{\text{ffn}}_l$, the stream plus block $l$'s attention and feed-forward updates.
 - Higher blocks work on richer features: by then every position has mixed with the earlier ones several times.
 - The logit lens applies the final LayerNorm and head part-way up the stack, not only at the top; with trained weights it settles on the answer block by block.
 

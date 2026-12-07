@@ -3,6 +3,7 @@ Inside a data centre, chapter 11's gradient sync rides links of hundreds of giga
 <DemoSyncAnimation>
   <Eq
     label="DeMo, per worker: fold the gradient into the momentum, M becomes beta M plus g. Take the DCT of each chunk and keep its top k coefficients Q. Subtract what was sent from the momentum, which keeps the rest as error feedback. Gather every worker's Q, average and inverse-transform it to M star, and step by eta times the sign of M star plus weight decay"
+    where="where $M_i$ is worker $i$'s momentum, $\beta$ its decay, $g_i$ the worker's gradient, $\mathrm{DCT}$ and $\mathrm{IDCT}$ the discrete cosine transform and its inverse, $\operatorname{top}_k$ keeping the $k$ largest coefficients, $Q_i$ what worker $i$ sends, $M^*$ the average of what was sent, $\eta$ the learning rate, $\lambda$ the weight decay and $\theta$ the weights."
     tex="\begin{gathered} \htmlClass{hl-ef}{M_i \leftarrow \beta M_i + \htmlClass{hl-grad}{g_i}} \qquad \htmlClass{hl-topk}{Q_i = \operatorname{top}_k\!\big(\htmlClass{hl-dct}{\mathrm{DCT}}(M_i)\big)} \\ \htmlClass{hl-ef}{M_i \leftarrow M_i - \mathrm{IDCT}(Q_i)} \qquad \htmlClass{hl-agg}{M^* = \mathrm{IDCT}\big(\operatorname{mean}_i Q_i\big)} \\ \htmlClass{hl-sign}{\theta \leftarrow \theta - \eta\,\big(\operatorname{sign}(M^*) + \lambda\theta\big)} \end{gathered}"
   />
 </DemoSyncAnimation>

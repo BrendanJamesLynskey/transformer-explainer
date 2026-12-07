@@ -3,6 +3,7 @@ Attention is computed one query row at a time. Below, one row of the pattern is 
 <AttentionAnimation>
   <Eq
     label="The score s i j is q i dot k j divided by the square root of d k, plus the causal mask; the weight a i j is the exponential of s i j minus the row maximum, divided by the sum of those exponentials; the output o i is the sum of a i j times v j; the heads are concatenated and multiplied by W o"
+    where="where $s_{ij}$ is the score of query position $i$ for key position $j$, $q_i$ and $k_j$ their query and key vectors, $d_k$ the width of one head, $M_{ij}$ the causal mask (0 or $-\infty$), $m_i$ the largest score in row $i$ (subtracted so no exponential overflows), $a_{ij}$ the attention weight, $v_j$ position $j$'s value, $o_i$ the head's output, $o^{(0)}$ and $o^{(1)}$ the two heads' outputs joined side by side, and $W_o$ the output matrix."
     tex="\begin{gathered} s_{ij} = \htmlClass{hl-dot}{q_i \cdot k_j}\, \htmlClass{hl-scale}{/ \sqrt{d_k}} + \htmlClass{hl-mask}{M_{ij}}, \qquad a_{ij} = \frac{\htmlClass{hl-exp}{e^{\,s_{ij} - m_i}}}{\htmlClass{hl-sum}{\sum_{j'} e^{\,s_{ij'} - m_i}}} \\ o_i = \sum_{j \le i} \htmlClass{hl-w}{a_{ij}}\, \htmlClass{hl-v}{v_j}, \qquad \text{out} = \htmlClass{hl-cat}{[\,o^{(0)} \,\|\, o^{(1)}\,]}\, \htmlClass{hl-wo}{W_o} \end{gathered}"
   />
 </AttentionAnimation>
@@ -80,7 +81,7 @@ Q &= X W_q, \quad K = X W_k, \quad V = X W_v && [S, d_{\text{head}}] \\
 \end{aligned}
 $$
 
-where $M$ is the causal mask: $M_{ij} = 0$ for $j \le i$ and $-\infty$ for
+where $X$ is the block's input (one row per position, $S$ positions in all), $W_q$, $W_k$ and $W_v$ are learned matrices, $Q$, $K$ and $V$ hold every position's query, key and value, and $M$ is the causal mask: $M_{ij} = 0$ for $j \le i$ and $-\infty$ for
 $j \gt i$, so position $i$ can never attend to a later token.
 
 **Multi-head attention** runs $H$ of these in parallel on disjoint

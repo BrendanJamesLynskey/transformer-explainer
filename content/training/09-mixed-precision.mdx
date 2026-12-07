@@ -3,6 +3,7 @@ Every number in this site's trainer is a 64-bit double. Real training uses 16-bi
 <RoundingAnimation>
   <Eq
     label="A floating-point value is minus one to the sign, times two to the exponent minus the bias, times one plus the mantissa over two to the m. Rounding keeps the nearest such value. Loss scaling multiplies the loss, and so every gradient, by two to the k before rounding and divides again in FP32 afterwards"
+    where="where $s$ is the sign bit, $E$ the exponent field and $M$ the mantissa field of a number with $m$ mantissa bits, $g$ a gradient, $\hat g$ the gradient after rounding to FP16 and $k$ the loss-scale exponent (the loss is multiplied by $2^k$)."
     tex="\begin{gathered} \htmlClass{hl-round}{x = (-1)^{s}\, 2^{E - \text{bias}} \big(1 + M/2^{m}\big)} \\ \operatorname{round}_{\text{fmt}}(x) = \text{the nearest such } x \\ \htmlClass{hl-lscale}{\hat g = \operatorname{round}_{\text{fp16}}\!\big(2^{k} g\big) / 2^{k}} \end{gathered}"
   />
 </RoundingAnimation>

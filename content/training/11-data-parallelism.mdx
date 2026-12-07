@@ -3,6 +3,7 @@ One device trains the Decoder's model in seconds; a frontier model would take on
 <RingAllReduceAnimation>
   <Eq
     label="Each worker sends p minus 1 over p of the vector M in the reduce-scatter and the same again in the all-gather: 2 times p minus 1 over p times M bytes, whatever p is. The time is 2 times p minus 1 latencies plus that many bytes over the link bandwidth B"
+    where="where $p$ is the number of workers, $M$ the size in bytes of the vector being summed, $\alpha$ the latency of one link hop, $B$ the link bandwidth in bytes per second and $t$ the all-reduce time."
     tex="\begin{gathered} \htmlClass{hl-rs}{\underbrace{\tfrac{p-1}{p}M}_{\text{reduce-scatter}}} + \htmlClass{hl-ag}{\underbrace{\tfrac{p-1}{p}M}_{\text{all-gather}}} = \htmlClass{hl-wire}{2\,\tfrac{p-1}{p}\,M} \text{ bytes sent per worker} \\ t = 2(p-1)\,\alpha + 2\,\tfrac{p-1}{p}\,\tfrac{M}{B} \end{gathered}"
   />
 </RingAllReduceAnimation>
@@ -116,11 +117,12 @@ it.
 _model FLOPs utilisation_ ([Chowdhery et al.
 2022](https://arxiv.org/abs/2204.02311), PaLM, §4.1 and App. B): the
 floating-point operations the model needs per second (about $6N$ per token for
-$N$ parameters, plus attention's $12\,L\,H\,Q\,T$, counted from the tokens
-actually processed) divided by the hardware's peak. Recomputed activations
-(chapter 10) don't count, so MFU compares systems fairly; counting them gives
-_hardware_ FLOPs utilisation. PaLM 540B reached 46.2% MFU on 6,144 TPU v4 chips;
-Llama 3 405B reached 38–43% on up to 16,384 H100s ([Grattafiori et al.
+$N$ parameters, plus attention's $12\,L\,H\,Q\,T$ ($L$ layers, $H$ heads, $Q$
+the head width, $T$ the sequence length), counted from the tokens actually
+processed) divided by the hardware's peak. Recomputed activations (chapter 10)
+don't count, so MFU compares systems fairly; counting them gives _hardware_
+FLOPs utilisation. PaLM 540B reached 46.2% MFU on 6,144 TPU v4 chips; Llama 3
+405B reached 38–43% on up to 16,384 H100s ([Grattafiori et al.
 2024](https://arxiv.org/abs/2407.21783), §3.3.2); Megatron-LM's
 1-trillion-parameter run reached 52% of peak counting recomputation ([Narayanan
 et al. 2021](https://arxiv.org/abs/2104.04473)). In the LLaMA 7B example the
@@ -141,7 +143,7 @@ lands on racks and the network (the Racks site, in the Hardware track).
 <Layer kind="maths">
 
 **The α–β model.** Sending $n$ bytes over a link costs $\alpha + n/B$: a fixed
-latency and the bytes over the bandwidth. For $p$ ranks and a vector of $M$
+latency $\alpha$ and the bytes $n$ over the bandwidth $B$ (not the batch size $B$ used above). For $p$ ranks and a vector of $M$
 bytes:
 
 $$

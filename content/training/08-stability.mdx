@@ -3,6 +3,7 @@ Large training runs fail in two ways that small ones rarely show: the loss sudde
 <AttentionGrowthPanel>
   <Eq
     label="An attention score is the dot product of a query and a key divided by the square root of d k; the weights are the softmax of the scores; the entropy of a row is minus the sum of p log p, zero when one weight is 1; QK-norm normalises the queries and keys first, which bounds the scores"
+    where="where $s_{ij}$ is the score of query $i$ for key $j$, $q_i$ and $k_j$ their vectors, $d_k$ the width of a head, $p_{ij}$ the attention weight, $H_i$ the entropy of row $i$ (0 when one weight is 1) and $\operatorname{LN}$ a LayerNorm applied to each query and key."
     tex="\begin{gathered} \htmlClass{hl-score}{s_{ij} = \frac{q_i^{\top} k_j}{\sqrt{d_k}}}, \qquad p_{ij} = \operatorname{softmax}_j(s_{ij}) \\ \htmlClass{hl-ent}{H_i = -\textstyle\sum_j p_{ij} \log p_{ij}} \\ \text{QK-norm: } s_{ij} = \frac{\operatorname{LN}(q_i)^{\top} \operatorname{LN}(k_j)}{\sqrt{d_k}} \end{gathered}"
   />
 </AttentionGrowthPanel>
@@ -33,7 +34,7 @@ Attention entropy of row $i$: $H_i = -\sum_{j \le i} p_{ij}\log p_{ij}$, between
 
 QK-norm: $\hat q = \gamma_q \odot (q - \mu_q)/\sigma_q + \beta_q$ per head (and the same for $k$), so $|\hat q^\top \hat k| \le \|\hat q\|\|\hat k\|$ is set by the norms' gains and shifts, not by $W_Q, W_K$.
 
-z-loss: $L = L_{\text{CE}} + c\,\overline{(\log Z)^2}$ with $\log Z = \operatorname{logsumexp}(z)$; $\partial/\partial z = 2c \log Z \cdot \operatorname{softmax}(z)$ per position, added to $p - y$.
+z-loss: $L = L_{\text{CE}} + c\,\overline{(\log Z)^2}$ ($c$ a small coefficient, the bar a mean over positions) with $\log Z = \operatorname{logsumexp}(z)$; $\partial/\partial z = 2c \log Z \cdot \operatorname{softmax}(z)$ per position, added to $p - y$.
 
 Clipping by global norm: $g \leftarrow g \cdot \min\big(1, \tfrac{c}{\|g\| + 10^{-6}}\big)$ (PyTorch's `clip_grad_norm_`). Momentum's step is $\eta$ times a running sum of gradients, so one gradient $k$ times too large moves the weights $k$ times too far (Nesterov's step, $\eta(g + \mu b)$, adds that gradient once more, so it is no safer); Adam's is $\eta\, \hat m/\sqrt{\hat v}$, bounded by about $\eta$ per coordinate.
 

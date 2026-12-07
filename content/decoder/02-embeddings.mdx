@@ -3,6 +3,7 @@ Before the decoder can do anything with a character it needs a vector. Below, th
 <EmbeddingAnimation>
   <Eq
     label="x sub p equals row t sub p of the embedding table E plus the positional vector P sub p, whose even elements are sines and odd elements cosines of p over 10000 to the power 2 i over d"
+    where="where $x_p$ is the input vector at position $p$, $E_{t_p}$ the embedding row of that position's token $t_p$, $P_p$ its positional vector, $i$ the index of a pair of elements and $d$ the model dimension."
     tex="\begin{gathered} \htmlClass{hl-xp}{x_p} = \htmlClass{hl-emb}{E_{\htmlClass{hl-tok}{t_p}}} + \htmlClass{hl-pos}{P_p} \\ \htmlClass{hl-pos}{P_{p,2i} = \sin\!\big(p / 10000^{2i/d}\big), \quad P_{p,2i+1} = \cos\!\big(p / 10000^{2i/d}\big)} \end{gathered}"
   />
 </EmbeddingAnimation>

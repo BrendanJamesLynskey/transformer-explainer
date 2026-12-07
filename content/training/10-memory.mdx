@@ -3,6 +3,7 @@ LLaMA 7B's weights take <R k="memory.llama.gb.weights" d={1} /> GB at two bytes 
 <MemoryAnimation>
   <Eq
     label="Bytes held: the number of parameters N times two bytes of weights, two of gradients, eight of Adam's two moments and four of the FP32 master copy, which is sixteen bytes per parameter; plus, for each of L layers, s b h times 34 plus 5 a s over h bytes of activations, for sequence length s, micro-batch b, width h and a heads"
+    where="where $N$ is the number of parameters, $L$ the number of layers, $s$ the sequence length, $b$ the micro-batch size, $h$ the model width and $a$ the number of attention heads."
     tex="\begin{gathered} \htmlClass{hl-memw}{N(\underbrace{2}_{\text{weights}} + \underbrace{2}_{\text{grads}})} + \htmlClass{hl-memopt}{N(\underbrace{8}_{\text{Adam } m, v} + \underbrace{4}_{\text{master}})} = 16N \text{ bytes} \\ \htmlClass{hl-memact}{+\; L \cdot s\,b\,h\,\Big(34 + 5\,\frac{a\,s}{h}\Big)} \text{ bytes of activations} \end{gathered}"
   />
 </MemoryAnimation>

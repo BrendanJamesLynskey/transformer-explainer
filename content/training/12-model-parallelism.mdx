@@ -3,6 +3,7 @@ Data parallelism gives every device the whole model. When the model is too big f
 <PipelineAnimation>
   <Eq
     label="The pipeline bubble: p minus 1 over v times m, for p devices, m micro-batches and v model chunks per device. It shrinks with more micro-batches and with interleaving"
+    where="where $p$ is the number of pipeline stages (devices), $m$ the number of micro-batches and $v$ the number of model chunks per device."
     tex="\text{bubble} = \frac{\htmlClass{hl-pp}{p - 1}}{\htmlClass{hl-bubble}{v \cdot m}} \quad \Big(\text{idle time} \,/\, \text{work per device}\Big)"
   />
 </PipelineAnimation>

@@ -3,6 +3,7 @@ Backpropagation is the chain rule, applied one operation at a time from the loss
 <BackpropAnimation>
   <Eq
     label="The gradient starts at the loss as p minus y; through the tied head it becomes the gradient with respect to the final LayerNorm's output; each block is crossed in reverse, the residual connections passing the gradient straight through and adding each branch's gradient; a weight's gradient is the input it saw transposed times the gradient of its output"
+    where="where $\delta_T$ is the gradient of the loss with respect to $T$, $p$ and $\mathbf 1_y$ the probabilities and the one-hot target, $N$ the number of positions, $x_f$ the final LayerNorm's output, $E$ the embedding table, $h$ and $y$ the stream after attention and after the feed-forward network in a block, a prime ($\operatorname{LN}'$) the backward pass of that operation, and $X$, $W$, $Y$ a linear layer's input, weights and output."
     tex="\begin{gathered} \htmlClass{hl-loss}{\delta_z = \tfrac{1}{N}(p - \mathbf 1_y)}, \qquad \htmlClass{hl-head}{\delta_{x_f} = \delta_z E}, \quad \htmlClass{hl-ln}{\delta_x = \operatorname{LN}'(\delta_{x_f})} \\ \htmlClass{hl-res}{\delta_h = \delta_y + \operatorname{LN}_2'\big(\htmlClass{hl-ffn}{\mathrm{FFN}'(\delta_y)}\big)}, \qquad \delta_x = \delta_h + \operatorname{LN}_1'\big(\htmlClass{hl-attn}{\mathrm{Attn}'(\delta_h)}\big) \\ Y = XW \;\Rightarrow\; \partial L/\partial W = X^{\top} \delta_Y, \quad \delta_X = \delta_Y W^{\top} \end{gathered}"
   />
 </BackpropAnimation>
@@ -36,10 +37,11 @@ once at the very end.
 <span id="t-attn-backward" />
 **Through attention** ([Decoder, chapter 3](/learn/03-attention)) the softmax is
 the interesting step. Its backward pass is $dS = P \odot (dP - \textstyle\sum_k
-dP_k P_k)$ row by row: a score's gradient is its weight times how much better
-than average its value vector would have been. Masked (future) positions have
-weight 0, so they receive no gradient: the causal mask holds on the way back
-too. The picture at that stop is head 0's $dS$, one row per query.
+dP_k P_k)$ row by row ($S$ the scores, $P$ the softmax weights, $dS$ and $dP$
+their gradients): a score's gradient is its weight times how much better than
+average its value vector would have been. Masked (future) positions have weight
+0, so they receive no gradient: the causal mask holds on the way back too. The
+picture at that stop is head 0's $dS$, one row per query.
 
 **Through LayerNorm** the gradient is projected: LayerNorm's output does not change if its input is shifted or scaled, so its backward pass removes those directions (the mean of the gradient, and its component along the normalised input).
 

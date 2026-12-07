@@ -3,6 +3,7 @@ Generating text re-reads the same earlier tokens at every step, and what they co
 <KvCacheAnimation>
   <Eq
     label="At position p the new key k p and value v p are appended to the cache, so K becomes K stacked on k p and V becomes V stacked on v p; the output is softmax of q p times K transposed over the square root of d head, times V; the cache holds 2 times layers times key-value heads times d head times positions times bytes per number"
+    where="where $K$ and $V$ are the cached keys and values (one row per past position), $k_p$, $v_p$ and $q_p$ the new position's key, value and query, $d_{\text{head}}$ the width of one head, $o_p$ the head's output, $L$ the number of blocks, $H_{kv}$ the number of key-value heads, $T$ the positions cached and $b$ the bytes per number."
     tex="\begin{gathered} \htmlClass{hl-write}{K \leftarrow \begin{bmatrix} K \\ k_p \end{bmatrix}, \quad V \leftarrow \begin{bmatrix} V \\ v_p \end{bmatrix}} \\ \htmlClass{hl-read}{o_p = \operatorname{softmax}\!\left( \frac{q_p K^{\top}}{\sqrt{d_{\text{head}}}} \right) V} \\ \htmlClass{hl-size}{\text{bytes} = 2 \cdot L \cdot H_{kv} \cdot d_{\text{head}} \cdot T \cdot b} \end{gathered}"
   />
 </KvCacheAnimation>
