@@ -3,6 +3,7 @@ The gradient says which way is downhill; the optimiser decides how far to step, 
 <Optim2dAnimation>
   <Eq
     label="SGD steps by the learning rate times the gradient; momentum keeps a running sum b of past gradients and steps along it; Nesterov keeps the same sum but steps along the gradient plus mu times the sum; Adam keeps running means m of the gradient and v of its square, corrects their start-up bias and steps by m over the square root of v; AdamW also shrinks the weights by a factor one minus learning rate times lambda"
+    where="where $\theta$ is a weight, $g$ its gradient, $\eta$ the learning rate, $b$ the running sum of gradients and $\mu$ its decay, $m$ and $v$ Adam's running means of the gradient and of its square (decays $\beta_1$, $\beta_2$), $t$ the step number, $\epsilon$ a tiny constant and $\lambda$ the weight decay."
     tex="\begin{gathered} \text{SGD: } \theta \leftarrow \theta - \eta\, \htmlClass{hl-grad}{g} \\ \text{momentum: } b \leftarrow \mu b + g,\ \ \theta \leftarrow \theta - \eta b \\ \text{Nesterov: } b \leftarrow \mu b + g,\ \ \theta \leftarrow \theta - \eta\,(g + \mu b) \\ \htmlClass{hl-m}{m \leftarrow \beta_1 m + (1 - \beta_1) g}, \quad \htmlClass{hl-v2}{v \leftarrow \beta_2 v + (1 - \beta_2) g^{2}} \\ \htmlClass{hl-update}{\theta \leftarrow \theta - \eta\, \frac{m / (1 - \beta_1^{t})}{\sqrt{v / (1 - \beta_2^{t})} + \epsilon}} \\ \htmlClass{hl-wd}{\text{AdamW: first } \theta \leftarrow \theta (1 - \eta \lambda)} \end{gathered}"
   />
 </Optim2dAnimation>
@@ -40,23 +41,24 @@ v$, so each coordinate moves by roughly the learning rate whatever the scale of
 its gradient: the steep direction and the gentle one get similar step sizes. The
 numbers under the picture are Adam's $m$ and $v$ for $x$ and $y$; $v$ for $y$ is
 far larger, because the valley is steeper in $y$. The *bias correction* divides
-by $1 - \beta^t$ because $m$ and $v$ start at zero and would otherwise be too
-small for the first steps. Near the minimum, a constant-learning-rate Adam keeps
-taking steps of about the learning rate and jitters around it: this is one
-reason runs decay their learning rate at the end (chapter 6).
+by $1 - \beta^t$ ($\beta$ being the averaging rate of $m$ or $v$, $t$ the step)
+because $m$ and $v$ start at zero and would otherwise be too small for the first
+steps. Near the minimum, a constant-learning-rate Adam keeps taking steps of
+about the learning rate and jitters around it: this is one reason runs decay
+their learning rate at the end (chapter 6).
 
 <span id="t-adamw" />
 **AdamW** ([Loshchilov & Hutter 2017](https://arxiv.org/abs/1711.05101)) adds
 weight decay the direct way: each step first shrinks every weight by a factor
-$1-\eta\lambda$. With plain Adam, adding the decay $\lambda\theta$ to the
-gradient (an L2 penalty) puts it through the $1/\sqrt v$ rescaling, so weights
-with large gradients are barely decayed at all; decoupling it makes the decay
-the same for every weight. In the valley the decay pulls AdamW's end point
-towards the origin, away from the minimum of the loss alone: weight decay is a
-preference for small weights, traded against the loss. Here $\lambda$ is set
-very high so that you can see it; in the default run it is 0.01, and it is
-applied only to the weight matrices, not to LayerNorm's $\gamma, \beta$ or the
-biases.
+$1-\eta\lambda$, where $\lambda$ is the weight-decay strength. With plain Adam,
+adding the decay $\lambda\theta$ to the gradient (an L2 penalty) puts it through
+the $1/\sqrt v$ rescaling, so weights with large gradients are barely decayed at
+all; decoupling it makes the decay the same for every weight. In the valley the
+decay pulls AdamW's end point towards the origin, away from the minimum of the
+loss alone: weight decay is a preference for small weights, traded against the
+loss. Here $\lambda$ is set very high so that you can see it; in the default run
+it is 0.01, and it is applied only to the weight matrices, not to LayerNorm's
+$\gamma, \beta$ or the biases.
 
 <span id="t-on-the-model" />
 

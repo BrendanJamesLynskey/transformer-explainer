@@ -3,6 +3,7 @@ A language model learns from text, turned into numbers. The Decoder's model read
 <BpeAnimation>
   <Eq
     label="Count every adjacent pair of tokens a, b in the corpus; the most frequent pair becomes a new token a b, added to the vocabulary; every occurrence is replaced and the counting starts again"
+    where="where $a$ and $b$ are two tokens that sit side by side, $\operatorname{count}(a\,b)$ how often that pair occurs, $(a^\ast, b^\ast)$ the most frequent pair, $a^\ast b^\ast$ the new token made by joining them and $V$ the vocabulary."
     tex="\begin{gathered} \htmlClass{hl-pair}{(a^\ast, b^\ast) = \arg\max_{(a,b)} \operatorname{count}(a\,b)} \\ \htmlClass{hl-merge}{V \leftarrow V \cup \{a^\ast b^\ast\}}, \quad \text{replace every } a^\ast\,b^\ast \text{ by } a^\ast b^\ast \end{gathered}"
   />
 </BpeAnimation>

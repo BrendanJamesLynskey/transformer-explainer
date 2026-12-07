@@ -3,6 +3,7 @@ Pretraining makes a model that continues text; the assistants people talk to are
 <SftAnimation>
   <Eq
     label="The SFT loss is minus the mean log probability of the response tokens only, given everything before them. The DPO loss is minus log sigmoid of beta times the difference between the chosen and the rejected response's log probability ratios to a frozen reference model"
+    where="where $\mathcal L_{\text{SFT}}$ is the supervised fine-tuning loss, $R$ the set of response tokens, $x_t$ token $t$ and $x_{<t}$ everything before it, $p_\theta$ the model and $p_{\text{ref}}$ a frozen copy of it, $y_w$ and $y_l$ the chosen and rejected responses to prompt $x$, $\beta$ a strength constant and $\sigma$ the sigmoid function."
     tex="\begin{gathered} \htmlClass{hl-resp}{\mathcal{L}_{\text{SFT}} = -\frac{1}{|R|}\sum_{t \in R} \log p_\theta(x_t \mid x_{<t})} \quad \htmlClass{hl-mask2}{(t \notin \text{prompt})} \\ \htmlClass{hl-pref}{\mathcal{L}_{\text{DPO}} = -\log \sigma\Big(\beta \log\frac{p_\theta(y_w \mid x)}{p_{\text{ref}}(y_w \mid x)} - \beta \log\frac{p_\theta(y_l \mid x)}{p_{\text{ref}}(y_l \mid x)}\Big)} \end{gathered}"
   />
 </SftAnimation>

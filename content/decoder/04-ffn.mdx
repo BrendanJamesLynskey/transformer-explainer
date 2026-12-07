@@ -3,6 +3,7 @@ The feed-forward network works on one position at a time. Below, one position's 
 <FFNAnimation>
   <Eq
     label="u equals x W 1 plus b 1, with d ff numbers; g n equals GELU of u n, approximately one half u n times one plus tanh of root two over pi times u n plus 0.044715 u n cubed; y equals g W 2 plus b 2, back to d numbers"
+    where="where $x$ is one position's vector of $d$ numbers, $W_1$ and $b_1$ the up-projection weights and bias, $d_{\text{ff}}$ the hidden width, $u$ the hidden vector (element $u_n$), $g$ its GELU, and $W_2$ and $b_2$ the down-projection back to $d$ numbers."
     tex="\begin{gathered} \htmlClass{hl-up}{u = \htmlClass{hl-x}{x}\, W_1 + b_1} \;\; [d_\text{ff}], \qquad \htmlClass{hl-down}{y = g\, W_2 + b_2} \;\; [d] \\ \htmlClass{hl-gelu}{g_n = \operatorname{GELU}(u_n)} \\ \htmlClass{hl-gelu}{\approx \tfrac12 u_n \big(1 + \tanh\big(\sqrt{2/\pi}\,(u_n + 0.044715\,u_n^3)\big)\big)} \end{gathered}"
   />
 </FFNAnimation>
@@ -97,7 +98,7 @@ attention page used.
 <CheckYourself>
 
 <Check id="d04-q1" n={1} choices={["The feed-forward network", "Attention", "They are the same size"]} answer={2} q="In this toy, where the hidden layer is twice the model width, which sub-layer has more weights in its matrices?" href="#d-ffn" more="Where the parameters live">
-The same: the FFN's two matrices hold $2\,d\,d_{\text{ff}} =$ <V v="decoder.ffnWeights" sep /> weights and attention's four $d \times d$ projections <V v="decoder.attnWeights" sep />. With the usual $d_{\text{ff}} = 4d$ the FFN would hold twice attention's.
+The same: the FFN's two matrices hold $2\,d\,d_{\text{ff}} =$ <V v="decoder.ffnWeights" sep /> weights and attention's four $d \times d$ projections <V v="decoder.attnWeights" sep />. With the usual $d_{\text{ff}} = 4d$ ($d$ being the model dimension) the FFN would hold twice attention's.
 </Check>
 
 <Check

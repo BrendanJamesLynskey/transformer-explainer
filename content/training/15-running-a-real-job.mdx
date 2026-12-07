@@ -3,6 +3,7 @@ A large run is not one long computation but weeks of them, interrupted. Hardware
 <GoodputPanel>
   <Eq
     label="Goodput, the share of time spent on useful training, is about one over one plus delta over tau, times one minus tau over two plus R, all over M, for checkpoints every tau seconds that each take delta, restarts that take R, and a failure every M seconds on average. It is largest near tau star equals the square root of two delta M"
+    where="where $\delta$ is the time one checkpoint takes, $\tau$ the time between checkpoints, $R$ the time a restart takes, $M$ the mean time between failures and $\tau^{*}$ the best checkpoint interval."
     tex="\text{goodput} \approx \htmlClass{hl-ckpt}{\frac{1}{1 + \delta/\tau}} \cdot \htmlClass{hl-lost}{\Big(1 - \frac{\tau/2 + R}{M}\Big)}, \qquad \tau^{*} = \sqrt{2\,\delta\,M}"
   />
 </GoodputPanel>

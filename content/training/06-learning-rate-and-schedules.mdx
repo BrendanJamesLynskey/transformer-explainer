@@ -3,6 +3,7 @@ The learning rate sets how far every step moves the weights, and it is the singl
 <SchedulePanel>
   <Eq
     label="Warmup: the learning rate rises linearly over W steps to the peak eta. Cosine: it then falls along half a cosine to eta min. WSD: it stays at the peak and falls linearly to eta min over the last D steps"
+    where="where $\eta_t$ is the learning rate at step $t$, $\eta$ its peak, $\eta_{\min}$ its floor, $W$ the number of warmup steps, $T$ the total number of steps and $D$ the length of the final decay."
     tex="\begin{gathered} \htmlClass{hl-warm}{\eta_t = \eta \,\tfrac{t+1}{W}} \quad (t < W) \\ \htmlClass{hl-cosine}{\eta_t = \eta_{\min} + \tfrac12(\eta - \eta_{\min})\big(1 + \cos\tfrac{\pi (t - W)}{T - W}\big)} \\ \htmlClass{hl-decay}{\text{WSD: } \eta_t = \eta \text{ until } T - D, \text{ then linear to } \eta_{\min}} \end{gathered}"
   />
 </SchedulePanel>

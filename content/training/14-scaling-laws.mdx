@@ -3,6 +3,7 @@ Given a fixed amount of compute, should you train a bigger model on less data or
 <IsoflopPanel>
   <Eq
     label="Training compute C is about 6 N D for N parameters and D tokens. For each budget C the best size N opt minimises the loss; across budgets N opt grows as C to the power a, and the best number of tokens as C to the power b, with a plus b equal to 1"
+    where="where $C$ is the training compute in FLOPs, $N$ the number of parameters, $D$ the number of training tokens, $L(N, D)$ the loss, $N_{\text{opt}}$ and $D_{\text{opt}}$ the loss-minimising size and token count for a budget $C$, and $a$ and $b$ the exponents of their growth."
     tex="\begin{gathered} \htmlClass{hl-iso}{C \approx 6\,N\,D, \qquad N_{\text{opt}}(C) = \arg\min_{N} L\big(N, \tfrac{C}{6N}\big)} \\ \htmlClass{hl-front}{N_{\text{opt}} \propto C^{a}, \quad D_{\text{opt}} \propto C^{b}, \quad a + b = 1} \end{gathered}"
   />
 </IsoflopPanel>

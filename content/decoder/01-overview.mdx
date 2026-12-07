@@ -3,6 +3,7 @@ Watch one character go through the whole decoder before reading about any of it.
 <OverviewHero>
   <Eq
     label="One token through the decoder: its id t selects the embedding E sub t, the positional vector P sub p is added, each of N blocks adds an attention update and a feed-forward update, the final LayerNorm and the transposed embedding give the logits, and the next token is sampled from their softmax"
+    where="where $t$ is a character's id and $c_p$ the character at position $p$, $E_t$ the embedding row for $t$, $P_p$ the positional vector, $x$ that position's vector (the residual stream), $N$ the number of blocks, $\operatorname{LN}$ a LayerNorm (the last one $\operatorname{LN}_f$), $E^{\top}$ the embedding table turned on its side, $\ell$ the logits and $t'$ the sampled next token."
     tex="\begin{gathered} \htmlClass{hl-tok}{t = \mathrm{id}(c_p)}, \qquad x = \htmlClass{hl-emb}{E_{t}} + \htmlClass{hl-pos}{P_{p}} \\ x \leftarrow x + \htmlClass{hl-attn}{\operatorname{Attn}(\operatorname{LN}_1(x))} \\ x \leftarrow x + \htmlClass{hl-ffn}{\operatorname{FFN}(\operatorname{LN}_2(x))} \quad \text{(each of } N \text{ blocks)} \\ \htmlClass{hl-logits}{\ell = \htmlClass{hl-ln}{\operatorname{LN}_f(x)}\, E^{\top}}, \qquad \htmlClass{hl-sample}{t' \sim \operatorname{softmax}(\ell)} \end{gathered}"
   />
 </OverviewHero>
@@ -56,6 +57,8 @@ h &= x + \operatorname{Attn}\big(\operatorname{LN}_1(x)\big) && \text{residual a
 y &= h + \operatorname{FFN}\big(\operatorname{LN}_2(h)\big) && \text{residual around the FFN}
 \end{aligned}
 $$
+
+where $x$ is a position's vector entering the block, $h$ the vector after attention, $y$ the block's output, and $\operatorname{LN}_1$ and $\operatorname{LN}_2$ the LayerNorms in front of each sub-layer.
 
 <span id="d-prenorm" />
 

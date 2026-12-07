@@ -3,6 +3,7 @@ Training is one loop, repeated: take a batch of text, run the model forward, sco
 <TrainingLoopHero>
   <Eq
     label="A batch of windows from the corpus; the forward pass gives the model's probability for each next character; the loss is the mean of minus log of those probabilities; its gradient with respect to every weight comes from backpropagation; the optimiser turns the gradient into an update of the weights"
+    where="where $(x, y)$ is a batch of input characters and the characters that follow them, $\theta$ the model's parameters, $p_\theta(y_i \mid x_{\le i})$ the probability the model gives the true next character at position $i$, $N$ the number of predictions in the batch, $L$ the loss, $g$ its gradient and $\eta$ the learning rate."
     tex="\begin{gathered} \htmlClass{hl-batch}{(x, y) \sim \text{corpus}}, \qquad \htmlClass{hl-fwd}{p_\theta(y_i \mid x_{\le i})} \\ \htmlClass{hl-loss}{L(\theta) = -\tfrac{1}{N} \textstyle\sum_{i} \log p_\theta(y_i \mid x_{\le i})} \\ \htmlClass{hl-grad}{g = \nabla_\theta L}, \qquad \htmlClass{hl-update}{\theta \leftarrow \theta - \eta \cdot \mathrm{AdamW}(g)} \end{gathered}"
   />
 </TrainingLoopHero>
@@ -189,8 +190,8 @@ The same four lines are the heart of every training loop, from this toy to a mod
 - Perplexity $e^{L}$ is the loss as a number of equally likely choices.
 
 <Keep>
-  A uniform guess over $V$ tokens costs $\ln V$: <R k="model.lnV" d={2} /> nats
-  here.
+  A uniform guess over $V$ tokens ($V$ the vocabulary size) costs $\ln V$:{" "}
+  <R k="model.lnV" d={2} /> nats here.
 </Keep>
 
 </Remember>
