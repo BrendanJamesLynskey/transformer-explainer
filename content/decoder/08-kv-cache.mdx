@@ -50,7 +50,7 @@ A real model makes this large. Llama 3 8B ([Table 3 of the Llama 3 paper](https:
 **Why it matters for serving.** Each decode step has little arithmetic to do and a lot to read: all the weights once, plus the session's whole cache. That makes decode speed a question of memory bandwidth, and it makes the cache the thing that decides how many sessions fit in memory beside the weights. Long contexts and agents that keep sessions open for many turns make it the biggest memory cost. The common ways to shrink or manage it:
 
 - **Grouped-query attention**: fewer key-value heads than query heads, as above.
-- **Paged KV cache**: store the cache in small fixed-size blocks instead of one long reservation, so memory is not held for tokens that do not exist yet ([PagedAttention, Kwon et al. 2023](https://arxiv.org/abs/2309.06180)).
+- **Paged KV cache**: store the cache in small fixed-size pages of a few tokens each (PagedAttention calls them blocks, which are not the decoder blocks above) instead of one long reservation, so memory is not held for tokens that do not exist yet ([PagedAttention, Kwon et al. 2023](https://arxiv.org/abs/2309.06180)).
 - **Prefix caching**: when requests share the start of a prompt, keep and reuse the cache of that shared prefix instead of prefilling it again.
 - **Quantised KV**: store keys and values in 8 or 4 bits instead of 16.
 
